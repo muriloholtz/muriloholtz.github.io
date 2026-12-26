@@ -30,6 +30,10 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## Change the styles
+
+After editing `styles.css`, raise the number in `styles.css?v=2` in every page. Otherwise returning visitors may see the new page with the old styles still in their browser's cache.
+
 ## Add a project
 
 Copy an `<article class="card">` in `index.html`, change its image, text and links, and set `data-topics` to any of `ml`, `data` and `web` so the filter finds it.
