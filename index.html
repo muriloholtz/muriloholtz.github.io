@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script type="module" src="js/site.js?v=4"></script>
   <script type="application/ld+json">
     {
@@ -68,12 +68,20 @@
             <label><input type="radio" name="shape" value="moons"><span>Moons</span></label>
             <label><input type="radio" name="shape" value="spiral"><span>Spiral</span></label>
           </fieldset>
-          <fieldset class="choices" aria-label="Group of the points you add">
-            <label><input type="radio" name="group" value="0" checked><span><i style="background: var(--class-a)"></i>Group A</span></label>
-            <label><input type="radio" name="group" value="1"><span><i style="background: var(--class-b)"></i>Group B</span></label>
-          </fieldset>
-          <button class="button quiet" type="button" id="pause">Pause</button>
-          <button class="button">Restart</button>
+          <div class="together">
+            <fieldset class="choices" aria-label="Group of the points you add">
+              <label><input type="radio" name="group" value="0" checked><span><i style="background: var(--class-a)"></i>Group A</span></label>
+              <label><input type="radio" name="group" value="1"><span><i style="background: var(--class-b)"></i>Group B</span></label>
+            </fieldset>
+            <div class="actions">
+              <button type="button" id="pause" aria-label="Pause" title="Pause">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-running" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="when-paused" d="M7 4l13 8-13 8z"/></svg>
+              </button>
+              <button id="restart" aria-label="Restart" title="Restart">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 2.5v7h7z"/></svg>
+              </button>
+            </div>
+          </div>
         </form>
       </div>
     </section>
@@ -227,7 +235,7 @@
       </ul>
     </div>
   </footer>
-  <script type="module" src="js/hero.js?v=4"></script>
+  <script type="module" src="js/hero.js?v=5"></script>
   <script type="module" src="js/clustering.js?v=4"></script>
 </body>
 </html>

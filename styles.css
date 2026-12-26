@@ -132,9 +132,15 @@ input[type="range"] { accent-color: var(--accent); height: 44px; }
 #field-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 8px 0 24px; }
 #field-controls p { flex-basis: 100%; font-size: 0.95rem; line-height: 1.45; max-width: none; color: var(--muted); }
 #field-controls input:checked + span { color: #071430; }
-#field-controls .button { background: #d91f3a; color: #fff; }
-#field-controls .button.quiet { background: var(--bg); border: 1px solid var(--line); min-width: 92px; }
-#field-controls .button:hover { background: var(--ink); color: #071430; }
+/* Groups and icons wrap as one unit, so the icons never sit alone on a line */
+.together { display: flex; align-items: center; gap: 14px; }
+.together .choices { flex-wrap: nowrap; }
+.actions { display: flex; }
+.actions button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.actions button:hover { color: var(--accent); }
+.actions svg { width: 22px; height: 22px; fill: currentColor; }
+#pause .when-paused, #pause.paused .when-running { display: none; }
+#pause.paused .when-paused { display: inline; }
 .figures { display: flex; flex: 1 1 100%; align-items: end; gap: clamp(16px, 3vw, 32px); }
 .stats { display: flex; gap: inherit; }
 .stats dt { color: var(--muted); font-size: 0.85rem; line-height: 1.3; }
@@ -253,6 +259,10 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
   #matrix { font-size: 0.8rem; border-spacing: 3px; }
   #matrix tr > :first-child { width: 86px; }
   #matrix thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; vertical-align: middle; height: 88px; }
+}
+@media (max-width: 385px) {
+  .together { gap: 4px; }
+  .together .choices span { padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

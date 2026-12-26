@@ -384,7 +384,10 @@ function run() {
 
 function setPaused(value) {
   paused = value;
-  pauseButton.textContent = paused ? 'Resume' : 'Pause';
+  const label = paused ? 'Resume' : 'Pause';
+  pauseButton.classList.toggle('paused', paused); // swaps the icon
+  pauseButton.setAttribute('aria-label', label);
+  pauseButton.title = label;
 }
 
 function restart() {
