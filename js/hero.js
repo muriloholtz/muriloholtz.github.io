@@ -192,8 +192,8 @@ function drawNetwork(time) {
     const progress = ((time / 1200) % 1) * active.length;
     const { a, b, c } = active[Math.floor(progress)];
     const [x, y] = pointOnCurve(a, b, c, progress % 1);
-    glow(net, x, y, 18, [255, 255, 255], 0.8);
-    circle(net, x, y, 3.2, '#fff');
+    glow(net, x, y, 18, [244, 248, 255], 0.8);
+    circle(net, x, y, 3.2, '#f4f8ff');
   }
 
   // Neurons: the glow is how strongly each one reacts to the current point.
@@ -208,7 +208,7 @@ function drawNetwork(time) {
       glow(net, x, y, radius * (last ? 3 : chosen ? 4 : 2.8), colour, chosen ? 0.85 : 0.15 + 0.5 * level);
       circle(net, x, y, radius, rgba(colour));
       circle(net, x, y, radius * 0.74, rgba(NAVY));
-      circle(net, x, y, radius * (0.18 + 0.4 * level), rgba(mix(colour, [255, 255, 255], 0.35)));
+      circle(net, x, y, radius * (0.18 + 0.4 * level), rgba(mix(colour, [244, 248, 255], 0.35)));
     }));
 
   net.font = '600 14px Archivo, sans-serif';
@@ -300,8 +300,8 @@ function drawMap(time) {
     const [x, y] = toScreen(p);
     const colour = p.c ? BLUE : RED;
     glow(map, x, y, 15, colour, 0.75);
-    circle(map, x, y, 4.6, rgba(mix(colour, [255, 255, 255], 0.25)));
-    circle(map, x, y, 1.8, '#fff');
+    circle(map, x, y, 4.6, rgba(mix(colour, [244, 248, 255], 0.25)));
+    circle(map, x, y, 1.8, '#f4f8ff');
   }
 
   const [x, y] = toScreen(probe);

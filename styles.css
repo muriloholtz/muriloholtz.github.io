@@ -8,14 +8,15 @@
 }
 
 :root {
+  /* No pure white or black anywhere: always slightly off */
   color-scheme: light;
-  --bg: #ffffff;
-  --panel: #f1f1f2;
-  --ink: #141415;
+  --bg: #f7f7f8;
+  --panel: #eaeaec;
+  --ink: #1c1c1f;
   --muted: #5d5d63;
-  --line: #d9d9dc;
+  --line: #d2d2d6;
   --accent: #d01c2a;
-  --on-accent: #ffffff;
+  --on-accent: #f9f9fa;
 
   --cluster-1: #dd1f2e;
   --cluster-2: #161617;
@@ -94,7 +95,7 @@ footer a:hover { color: #ff6a70; }
 .choices label:hover span { border-color: var(--ink); }
 .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .choices input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-.choices i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-sizing: content-box; }
+.choices i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f7f7f8; box-sizing: content-box; }
 .button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 0.95rem; }
 .button:hover { background: var(--ink); color: var(--bg); }
 input[type="range"] { accent-color: var(--accent); height: 44px; }
@@ -155,7 +156,7 @@ input[type="range"] { accent-color: var(--accent); height: 44px; }
 .feature h3 a { text-decoration: none; }
 .feature.flip .feature-text { order: 2; }
 .figure-number { font-size: clamp(4rem, 9vw, 7.5rem); font-stretch: 112%; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; color: var(--accent); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; background: #000; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; background: #0b0b0d; }
 .pair img { width: 100%; }
 figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-height: 1.45; max-width: 66ch; }
 
@@ -169,7 +170,7 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 32px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 28px; }
 .card { display: flex; flex-direction: column; gap: 12px; }
-.card > img { width: 100%; aspect-ratio: 65 / 34; object-fit: cover; background: #fff; filter: grayscale(1); transition: filter 0.4s; border-radius: var(--radius); }
+.card > img { width: 100%; aspect-ratio: 65 / 34; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1); transition: filter 0.4s; border-radius: var(--radius); }
 .card:hover > img, .card:focus-within > img { filter: none; }
 .card .links { margin-top: auto; }
 .card p { font-size: 0.98rem; line-height: 1.55; }
@@ -205,10 +206,10 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
 .split.top-align { align-items: start; }
 .prose { display: grid; gap: 18px; justify-items: start; }
 
-#compare { --cut: 50%; position: relative; background: #000; border-radius: var(--radius); overflow: hidden; }
+#compare { --cut: 50%; position: relative; background: #0b0b0d; border-radius: var(--radius); overflow: hidden; }
 #compare img { width: 100%; }
 #compare img + img { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut)); }
-#compare::after { content: ""; position: absolute; inset-block: 0; left: var(--cut); width: 3px; margin-left: -1.5px; background: #fff; pointer-events: none; }
+#compare::after { content: ""; position: absolute; inset-block: 0; left: var(--cut); width: 3px; margin-left: -1.5px; background: #f7f7f8; pointer-events: none; }
 #compare:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 #compare-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 
@@ -234,8 +235,8 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
 
 .patients { display: grid; grid-template-columns: 53fr 90fr; gap: clamp(24px, 4vw, 56px); margin-top: 32px; }
 .patients header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; margin-bottom: 14px; }
-.plate { background: #fff; padding: clamp(8px, 2vw, 20px); border-radius: var(--radius); }
-.plate img { width: 100%; }
+.plate { background: #f7f7f8; padding: clamp(8px, 2vw, 20px); border-radius: var(--radius); }
+.plate img { width: 100%; mix-blend-mode: multiply; }
 .next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
 
 /* ---------- Narrow screens ---------- */
