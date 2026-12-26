@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brain tumor classification | Murilo Holtz Foltran</title>
-  <meta name="description" content="Classifying brain tumors in MRI scans with EfficientNet and Grad-CAM: 99.3% accuracy on 699 test scans.">
+  <meta name="description" content="Classifying brain tumors in MRI scans with EfficientNet and Grad-CAM: 98.9% average accuracy over five folds.">
   <link rel="canonical" href="https://muriloholtz.github.io/p1dsml.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Brain tumor classification | Murilo Holtz Foltran">
-  <meta property="og:description" content="Classifying brain tumors in MRI scans with EfficientNet and Grad-CAM: 99.3% accuracy on 699 test scans.">
+  <meta property="og:description" content="Classifying brain tumors in MRI scans with EfficientNet and Grad-CAM: 98.9% average accuracy over five folds.">
   <meta property="og:image" content="https://muriloholtz.github.io/assets/img/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
@@ -37,8 +37,8 @@
         </ul>
       </div>
       <dl class="facts">
-        <div><dt>accuracy on 699 test scans</dt><dd>99.3%</dd></div>
-        <div><dt>average validation accuracy over 5 folds</dt><dd>98.9%</dd></div>
+        <div><dt>average accuracy over 5 folds</dt><dd>98.9%</dd></div>
+        <div><dt>accuracy of the best fold, with 98.5% in the lowest</dt><dd>99.4%</dd></div>
         <div><dt>MRI images in the dataset</dt><dd>7,000+</dd></div>
         <div><dt>classes</dt><dd>4</dd></div>
       </dl>
@@ -69,7 +69,7 @@
       <div class="split">
         <div class="prose">
           <h2>Five mistakes in 699 scans</h2>
-          <p>Precision and recall were high for every tumor type. All five errors were meningiomas: four taken for pituitary tumors and one for a healthy brain.</p>
+          <p>These are the results of the single training run saved in the notebook: 694 scans right out of 699. All five errors were meningiomas: four taken for pituitary tumors and one for a healthy brain.</p>
           <p>Point at or tap a cell to read it.</p>
           <p id="matrix-note" aria-live="polite">Rows are the true class, columns the model’s answer.</p>
         </div>
@@ -91,7 +91,7 @@
     <section class="band tint">
       <div class="intro">
         <h2>Unsteady at first, stable after ten epochs</h2>
-        <p>Validation accuracy in each of the five cross-validation folds (gray) and their average (red). Early epochs swing widely, then every fold settles above 98%.</p>
+        <p>Validation accuracy in each of the five cross-validation folds (gray) and their average (red). Early epochs swing widely, then every fold settles above 98%. The curves come from the run saved in the notebook. The thesis reports another run, with the same 98.9% average.</p>
       </div>
       <figure>
         <svg id="curves" tabindex="0" role="img" aria-label="Validation accuracy over 30 epochs for five folds. Use the left and right arrow keys to change epoch."></svg>
