@@ -1,152 +1,420 @@
-// The picture at the top of the home page: a neural network learning, live,
-// where to draw the line between two groups of points.
+// The simulator at the top of the home page: a real neural network, drawn while it learns.
+// Top: its neurons and connections. Bottom: the map of answers it has learned so far.
 import { Network } from './network.js';
-import { datasets, random, reducedMotion, token, onThemeChange, fitCanvas } from './data.js';
+import { datasets, random, reducedMotion, fitCanvas } from './data.js';
 
-const LEVELS = 9; // contour bands
+const SIZES = [2, 8, 8, 1]; // inputs, two hidden layers, one answer
 const MAX_STEPS = 1600;
-const CELL = 9; // the network is evaluated every CELL pixels, then interpolated
+const CELL = 8; // the map is evaluated every CELL pixels, then smoothed
+const PROBE_TIME = 2400; // how long each example is shown, in milliseconds
 
-const canvas = document.querySelector('#field');
-const readout = document.querySelector('#field-readout');
-const form = document.querySelector('#field-controls');
-const context = canvas.getContext('2d');
-const bands = document.createElement('canvas');
+const RED = [255, 45, 72];
+const BLUE = [38, 150, 255];
+const NAVY = [5, 14, 38];
+const CYAN = [56, 196, 255];
+const VIOLET = [150, 70, 255];
 
-let points, network, size, palette, frame;
+const $ = (selector) => document.querySelector(selector);
+const netCanvas = $('#network');
+const mapCanvas = $('#field');
+const lossCanvas = $('#loss');
+const form = $('#field-controls');
+const pauseButton = $('#pause');
+const net = netCanvas.getContext('2d');
+const map = mapCanvas.getContext('2d');
+
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const rgba = ([r, g, b], alpha = 1) => `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alpha})`;
+
+let points, network, sizes, nodes, history, result, probe, probeSince, frame;
+let hovering = false;
+let paused = false;
 let visible = true;
 let seed = 4;
-let result = { loss: 1, accuracy: 0.5 };
 
-const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+// ---------- Drawing helpers ----------
 
-function readPalette() {
-  const [a, middle, b] = ['--class-a', '--field-mid', '--class-b'].map((n) => parse(token(n)));
-  palette = Array.from({ length: LEVELS }, (_, i) => {
-    const t = (i / (LEVELS - 1)) * 2 - 1;
-    return t < 0 ? mix(middle, a, (-t) ** 1.3) : mix(middle, b, t ** 1.3);
+/** Soft light, drawn once per colour and reused: far cheaper than canvas shadows. */
+const glows = new Map();
+function glow(context, x, y, radius, colour, alpha) {
+  const key = colour.join();
+  if (!glows.has(key)) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 128;
+    const c = sprite.getContext('2d');
+    const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, rgba(colour, 0.9));
+    gradient.addColorStop(0.35, rgba(colour, 0.35));
+    gradient.addColorStop(1, rgba(colour, 0));
+    c.fillStyle = gradient;
+    c.fillRect(0, 0, 128, 128);
+    glows.set(key, sprite);
+  }
+  context.globalAlpha = alpha;
+  context.drawImage(glows.get(key), x - radius, y - radius, radius * 2, radius * 2);
+  context.globalAlpha = 1;
+}
+
+function circle(context, x, y, radius, fill) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, 7);
+  context.fillStyle = fill;
+  context.fill();
+}
+
+const stars = (() => {
+  const rand = random(9);
+  return Array.from({ length: 46 }, () => ({ x: rand(), y: rand(), r: 0.6 + 1.5 * rand(), phase: 6 * rand() }));
+})();
+
+// ---------- The network ----------
+
+function placeNodes() {
+  const { width, height } = sizes.net;
+  const side = Math.max(34, width * 0.09);
+  nodes = SIZES.map((count, l) => {
+    const x = side + (l / (SIZES.length - 1)) * (width - 2 * side);
+    const gap = Math.min((height - 48) / 8, count < 4 ? 64 : 60);
+    return Array.from({ length: count }, (_, i) => ({
+      // A small stagger keeps the columns from looking like a table.
+      x: x + (count > 2 ? (i % 2 ? 1 : -1) * width * 0.014 : 0),
+      y: height / 2 + (i - (count - 1) / 2) * gap,
+    }));
   });
 }
 
-// Data space is centred; one unit is just under half of the shorter side.
-const scale = () => Math.min(size.width, size.height) * 0.47;
-const toScreen = (p) => [size.width / 2 + p.x * scale(), size.height / 2 - p.y * scale()];
-const toData = (x, y) => [(x - size.width / 2) / scale(), (size.height / 2 - y) / scale()];
+/** Control points of the curve between two neurons; the bend varies per connection. */
+function curve(a, b, i, j) {
+  const reach = (b.x - a.x) * 0.45;
+  const bend = (((i * 5 + j * 3) % 7) - 3) * sizes.net.height * 0.018;
+  return [a.x + reach, a.y + bend, b.x - reach, b.y - bend];
+}
 
-function draw() {
-  const { width, height } = size;
-  const cols = Math.ceil(width / CELL) + 1;
-  const rows = Math.ceil(height / CELL) + 1;
-  const grid = new Float32Array(cols * rows);
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) grid[r * cols + c] = network.predict(...toData(c * CELL, r * CELL));
+function pointOnCurve(a, b, [x1, y1, x2, y2], t) {
+  const u = 1 - t;
+  const [p, q, r, s] = [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3];
+  return [p * a.x + q * x1 + r * x2 + s * b.x, p * a.y + q * y1 + r * y2 + s * b.y];
+}
+
+/** Follow the largest contributions backwards, from the answer to an input. */
+function strongestPath(values) {
+  const path = [0];
+  for (let l = network.layers.length - 1; l >= 0; l--) {
+    const { inp, w } = network.layers[l];
+    const row = path[0] * (inp + 1);
+    let best = 0;
+    for (let i = 1; i < inp; i++) {
+      if (Math.abs(w[row + i] * values[l][i]) > Math.abs(w[row + best] * values[l][best])) best = i;
+    }
+    path.unshift(best);
+  }
+  return path;
+}
+
+function drawNetwork(time) {
+  const { width, height } = sizes.net;
+  net.clearRect(0, 0, width, height);
+  for (const s of stars) circle(net, s.x * width, s.y * height, s.r, rgba(CYAN, 0.22 + 0.18 * Math.sin(time / 900 + s.phase)));
+
+  const answer = network.predict(probe.x, probe.y);
+  const values = [[probe.x, probe.y], ...network.layers.map((layer) => Array.from(layer.a))];
+  const path = strongestPath(values);
+  const answerColour = answer > 0.5 ? BLUE : RED;
+
+  // Connections: thickness is the learned weight. The strongest route is violet.
+  net.lineCap = 'round';
+  const active = [];
+  network.layers.forEach(({ inp, out, w }, l) => {
+    let largest = 0;
+    for (let j = 0; j < out; j++) for (let i = 0; i < inp; i++) largest = Math.max(largest, Math.abs(w[j * (inp + 1) + i]));
+    for (let j = 0; j < out; j++) {
+      for (let i = 0; i < inp; i++) {
+        const strength = Math.abs(w[j * (inp + 1) + i]) / largest;
+        const [a, b] = [nodes[l][i], nodes[l + 1][j]];
+        const c = curve(a, b, i, j);
+        const edge = { a, b, c, l };
+        if (path[l] === i && path[l + 1] === j) {
+          active.push(edge);
+          continue;
+        }
+        net.beginPath();
+        net.moveTo(a.x, a.y);
+        net.bezierCurveTo(...c, b.x, b.y);
+        net.lineWidth = 0.6 + 2.2 * strength;
+        net.strokeStyle = rgba(mix(BLUE, CYAN, strength), 0.12 + 0.5 * strength);
+        net.stroke();
+        if (strength > 0.4) {
+          const t = (time / 2600 + ((i * 7 + j * 3) % 10) / 10) % 1;
+          circle(net, ...pointOnCurve(a, b, c, t), 1.7, rgba([190, 235, 255], 0.8 * strength));
+        }
+      }
+    }
+  });
+  for (const { a, b, c } of active) {
+    net.beginPath();
+    net.moveTo(a.x, a.y);
+    net.bezierCurveTo(...c, b.x, b.y);
+    net.strokeStyle = rgba(VIOLET, 0.28);
+    net.lineWidth = 11;
+    net.stroke();
+    net.strokeStyle = rgba([176, 108, 255]);
+    net.lineWidth = 3.5;
+    net.stroke();
+  }
+  // One bright signal travelling from the inputs to the answer.
+  if (!reducedMotion.matches) {
+    const progress = ((time / 1200) % 1) * active.length;
+    const { a, b, c } = active[Math.floor(progress)];
+    const [x, y] = pointOnCurve(a, b, c, progress % 1);
+    glow(net, x, y, 18, [255, 255, 255], 0.8);
+    circle(net, x, y, 3.2, '#fff');
   }
 
-  // Interpolate first and split into bands afterwards, which keeps contours crisp.
-  const w = (bands.width = Math.ceil(width));
-  const h = (bands.height = Math.ceil(height));
-  const bandContext = bands.getContext('2d');
-  const image = bandContext.createImageData(w, h);
-  for (let y = 0, k = 0; y < h; y++) {
-    const r = Math.floor(y / CELL);
-    const fy = y / CELL - r;
-    for (let x = 0; x < w; x++, k += 4) {
-      const c = Math.floor(x / CELL);
-      const fx = x / CELL - c;
-      const i = r * cols + c;
-      const top = grid[i] + (grid[i + 1] - grid[i]) * fx;
-      const bottom = grid[i + cols] + (grid[i + cols + 1] - grid[i + cols]) * fx;
-      const colour = palette[Math.min(LEVELS - 1, Math.floor((top + (bottom - top) * fy) * LEVELS))];
-      image.data[k] = colour[0];
-      image.data[k + 1] = colour[1];
-      image.data[k + 2] = colour[2];
-      image.data[k + 3] = 255;
+  // Neurons: the glow is how strongly each one reacts to the current point.
+  const base = Math.max(8, Math.min(13, height / 28));
+  nodes.forEach((layer, l) =>
+    layer.forEach(({ x, y }, i) => {
+      const last = l === nodes.length - 1;
+      const chosen = path[l] === i;
+      const level = last ? 1 : Math.min(1, Math.abs(values[l][i]));
+      const colour = last ? answerColour : chosen ? VIOLET : CYAN;
+      const radius = last ? base * 1.7 : base;
+      glow(net, x, y, radius * (chosen ? 4 : 2.8), colour, chosen ? 0.85 : 0.15 + 0.5 * level);
+      circle(net, x, y, radius, rgba(colour));
+      circle(net, x, y, radius * 0.74, rgba(NAVY));
+      circle(net, x, y, radius * (0.18 + 0.4 * level), rgba(mix(colour, [255, 255, 255], 0.35)));
+    }));
+
+  net.font = '600 14px Archivo, sans-serif';
+  net.fillStyle = '#dcecff';
+  net.textAlign = 'center';
+  const output = nodes.at(-1)[0];
+  const sure = Math.round(100 * Math.max(answer, 1 - answer));
+  net.fillText(answer > 0.5 ? 'Group B' : 'Group A', output.x, output.y + base * 1.7 + 26);
+  net.fillText(`${sure}%`, output.x, output.y + base * 1.7 + 44);
+  net.fillText('x', nodes[0][0].x, nodes[0][0].y - base - 10);
+  net.fillText('y', nodes[0][1].x, nodes[0][1].y + base + 20);
+}
+
+// ---------- The map ----------
+
+const small = document.createElement('canvas');
+let boundary = [];
+
+const scale = () => Math.min(sizes.map.width * 0.42, sizes.map.height * 0.46);
+const toScreen = (p) => [sizes.map.width / 2 + p.x * scale(), sizes.map.height / 2 - p.y * scale()];
+const toData = (x, y) => [(x - sizes.map.width / 2) / scale(), (sizes.map.height / 2 - y) / scale()];
+
+/** Ask the network about a grid of positions, then trace where it is undecided. */
+function evaluateMap() {
+  const cols = Math.ceil(sizes.map.width / CELL) + 1;
+  const rows = Math.ceil(sizes.map.height / CELL) + 1;
+  small.width = cols;
+  small.height = rows;
+  const context = small.getContext('2d');
+  const image = context.createImageData(cols, rows);
+  const grid = new Float32Array(cols * rows);
+  for (let r = 0, n = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++, n++) {
+      grid[n] = network.predict(...toData(c * CELL, r * CELL));
+      const lean = grid[n] * 2 - 1;
+      const colour = mix(NAVY, lean > 0 ? BLUE : RED, 0.36 * Math.abs(lean) ** 1.4);
+      image.data.set([...colour, 255], n * 4);
     }
   }
-  bandContext.putImageData(image, 0, 0);
-  context.drawImage(bands, 0, 0, width, height);
+  context.putImageData(image, 0, 0);
 
-  const fills = [token('--class-a'), token('--class-b')];
-  context.lineWidth = 2;
-  context.strokeStyle = token('--field-mid');
-  for (const p of points) {
-    context.beginPath();
-    context.arc(...toScreen(p), 5.5, 0, 7);
-    context.fillStyle = fills[p.c];
-    context.fill();
-    context.stroke();
+  boundary = [];
+  for (let r = 0; r < rows - 1; r++) {
+    for (let c = 0; c < cols - 1; c++) {
+      const n = r * cols + c;
+      const corners = [[c, r, grid[n]], [c + 1, r, grid[n + 1]], [c + 1, r + 1, grid[n + cols + 1]], [c, r + 1, grid[n + cols]]];
+      const crossings = [];
+      corners.forEach(([x, y, v], k) => {
+        const [x2, y2, v2] = corners[(k + 1) % 4];
+        if (v > 0.5 === v2 > 0.5) return;
+        const t = (0.5 - v) / (v2 - v);
+        crossings.push([(x + (x2 - x) * t) * CELL, (y + (y2 - y) * t) * CELL]);
+      });
+      for (let k = 0; k + 1 < crossings.length; k += 2) boundary.push([crossings[k], crossings[k + 1]]);
+    }
+  }
+}
+
+function drawMap(time) {
+  const { width, height } = sizes.map;
+  // Grid values sit on cell corners, so sample from the centre of each small pixel.
+  map.drawImage(small, 0.5, 0.5, width / CELL, height / CELL, 0, 0, width, height);
+
+  map.beginPath();
+  for (const [from, to] of boundary) {
+    map.moveTo(...from);
+    map.lineTo(...to);
+  }
+  map.lineCap = 'round';
+  for (const [lineWidth, alpha] of [[12, 0.12], [6, 0.22], [2, 0.95]]) {
+    map.lineWidth = lineWidth;
+    map.strokeStyle = `rgba(214, 238, 255, ${alpha})`;
+    map.stroke();
   }
 
-  readout.textContent =
-    `Step ${network.steps}. ${Math.round(result.accuracy * 100)}% of ${points.length} points on the right side.`;
+  for (const p of points) {
+    const [x, y] = toScreen(p);
+    const colour = p.c ? BLUE : RED;
+    glow(map, x, y, 15, colour, 0.75);
+    circle(map, x, y, 4.6, rgba(mix(colour, [255, 255, 255], 0.25)));
+    circle(map, x, y, 1.8, '#fff');
+  }
+
+  const [x, y] = toScreen(probe);
+  map.beginPath();
+  map.arc(x, y, 12 + (reducedMotion.matches ? 0 : 2 * Math.sin(time / 180)), 0, 7);
+  map.strokeStyle = '#c9a2ff';
+  map.lineWidth = 2.5;
+  map.stroke();
+  glow(map, x, y, 34, VIOLET, 0.6);
 }
+
+// ---------- Figures ----------
+
+function drawFigures() {
+  $('#stat-step').textContent = network.steps;
+  $('#stat-loss').textContent = result.loss.toFixed(3);
+  $('#stat-accuracy').textContent = `${Math.round(result.accuracy * 100)}%`;
+
+  const context = lossCanvas.getContext('2d');
+  const { width, height } = sizes.loss;
+  context.clearRect(0, 0, width, height);
+  if (history.length < 2) return;
+  const top = Math.max(...history);
+  context.beginPath();
+  history.forEach((v, i) => context.lineTo(2 + (i / (history.length - 1)) * (width - 4), height - 3 - (v / top) * (height - 6)));
+  context.strokeStyle = rgba(CYAN);
+  context.lineWidth = 2;
+  context.lineJoin = 'round';
+  context.stroke();
+}
+
+// ---------- Running ----------
 
 const learning = () => network.steps < MAX_STEPS && result.loss > 0.01;
 
 function train(steps) {
-  while (steps-- > 0 && learning()) result = network.train(points);
+  let changed = false;
+  while (steps-- > 0 && learning()) {
+    result = network.train(points);
+    history.push(result.loss);
+    changed = true;
+  }
+  if (changed) {
+    evaluateMap();
+    drawFigures();
+  }
 }
 
-function tick() {
+function nextExample(time) {
+  if (hovering || time - probeSince < PROBE_TIME) return;
+  probe = points[Math.floor(Math.random() * points.length)];
+  probeSince = time;
+}
+
+function draw(time = performance.now()) {
+  drawNetwork(time);
+  drawMap(time);
+}
+
+function tick(time) {
   frame = 0;
-  train(1);
-  draw();
-  if (visible && learning()) frame = requestAnimationFrame(tick);
+  if (!paused) {
+    train(1);
+    nextExample(time);
+  }
+  draw(time);
+  run();
 }
 
+/** Keep animating while on screen. With reduced motion, show the finished result instead. */
 function run() {
-  if (frame) return;
   if (reducedMotion.matches) {
-    train(MAX_STEPS);
+    if (!paused) train(MAX_STEPS);
     draw();
-  } else if (visible) {
+  } else if (visible && !frame) {
     frame = requestAnimationFrame(tick);
   }
 }
 
-function restart(newPoints) {
+function setPaused(value) {
+  paused = value;
+  pauseButton.textContent = paused ? 'Resume' : 'Pause';
+}
+
+function restart() {
   const rand = random(seed);
-  if (newPoints) points = datasets[form.elements.shape.value](rand, 120);
-  network = new Network([2, 14, 14, 1], rand);
+  points = datasets[form.elements.shape.value](rand, 120);
+  network = new Network(SIZES, rand, 0.03);
+  history = [];
   result = { loss: 1, accuracy: 0.5 };
-  train(8); // start with a visible first guess rather than a flat colour
-  draw();
+  probe = points[0];
+  probeSince = performance.now();
+  setPaused(false);
+  train(3);
   run();
 }
 
+function measure() {
+  sizes = { net: fitCanvas(netCanvas), map: fitCanvas(mapCanvas), loss: fitCanvas(lossCanvas) };
+  placeNodes();
+}
+
 form.addEventListener('change', (event) => {
-  if (event.target.name === 'shape') restart(true);
+  if (event.target.name === 'shape') restart();
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   seed++;
-  restart(true);
+  restart();
+});
+pauseButton.addEventListener('click', () => {
+  setPaused(!paused);
+  run();
 });
 
-canvas.addEventListener('click', (event) => {
-  const box = canvas.getBoundingClientRect();
+const position = (event) => {
+  const box = mapCanvas.getBoundingClientRect();
   const [x, y] = toData(event.clientX - box.left, event.clientY - box.top);
-  points.push({ x, y, c: Number(form.elements.group.value) });
-  // Allow the trained network to keep adapting to the new point.
+  return { x, y };
+};
+mapCanvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  hovering = true;
+  probe = position(event);
+  if (reducedMotion.matches) draw();
+});
+mapCanvas.addEventListener('pointerleave', () => (hovering = false));
+mapCanvas.addEventListener('click', (event) => {
+  const point = { ...position(event), c: Number(form.elements.group.value) };
+  points.push(point);
+  probe = point;
+  probeSince = performance.now();
+  // Give a trained network room to adapt to the new point.
   network.steps = Math.min(network.steps, MAX_STEPS - 500);
   result.loss = 1;
   run();
 });
 
-readPalette();
-size = fitCanvas(canvas);
-restart(true);
-
+measure();
+restart();
 new ResizeObserver(() => {
-  size = fitCanvas(canvas);
+  measure();
+  evaluateMap();
+  drawFigures();
   draw();
-}).observe(canvas);
+}).observe($('.hero-tool'));
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
-  if (visible && learning()) run();
-}).observe(canvas);
-onThemeChange(() => {
-  readPalette();
-  draw();
-});
+  if (visible) run();
+  else {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+}).observe($('.hero-tool'));

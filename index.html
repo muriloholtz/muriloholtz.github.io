@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script>
     // Apply a saved theme before the first paint
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -57,9 +57,18 @@
         </ul>
       </div>
       <div class="hero-tool">
-        <canvas id="field" role="img" aria-label="A neural network learning to separate two groups of points. The colored regions show its current answer."></canvas>
+        <canvas id="network" role="img" aria-label="Diagram of the neural network: two inputs, two hidden layers of eight neurons and one answer. Thicker lines are stronger connections."></canvas>
+        <canvas id="field" role="img" aria-label="Map of the network’s answers: red areas for group A, blue areas for group B, with a bright line where it is undecided."></canvas>
         <form id="field-controls">
-          <p>This is a neural network training in your browser. Click the picture to add a point and watch it adapt. <span class="muted" id="field-readout"></span></p>
+          <div class="figures">
+            <dl class="stats">
+              <div><dt>Step</dt><dd id="stat-step">0</dd></div>
+              <div><dt>Loss</dt><dd id="stat-loss">1.000</dd></div>
+              <div><dt>Accuracy</dt><dd id="stat-accuracy">50%</dd></div>
+            </dl>
+            <canvas id="loss" aria-hidden="true"></canvas>
+          </div>
+          <p>A real neural network, training in your browser. Point at the map to send a position through it, or click to add a new example.</p>
           <fieldset class="choices" aria-label="Shape of the data">
             <label><input type="radio" name="shape" value="moons" checked><span>Moons</span></label>
             <label><input type="radio" name="shape" value="rings"><span>Rings</span></label>
@@ -69,6 +78,7 @@
             <label><input type="radio" name="group" value="0" checked><span><i style="background: var(--class-a)"></i>Group A</span></label>
             <label><input type="radio" name="group" value="1"><span><i style="background: var(--class-b)"></i>Group B</span></label>
           </fieldset>
+          <button class="button quiet" type="button" id="pause">Pause</button>
           <button class="button">Restart</button>
         </form>
       </div>
@@ -223,7 +233,7 @@
       </ul>
     </div>
   </footer>
-  <script type="module" src="js/hero.js"></script>
+  <script type="module" src="js/hero.js?v=3"></script>
   <script type="module" src="js/clustering.js"></script>
 </body>
 </html>

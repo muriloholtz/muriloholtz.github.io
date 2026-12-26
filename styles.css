@@ -17,11 +17,6 @@
   --accent: #d01c2a;
   --on-accent: #ffffff;
 
-  /* The two sides of the neural network picture */
-  --class-a: #dd1f2e;
-  --class-b: #161617;
-  --field-mid: #f3f1f1;
-
   --cluster-1: #dd1f2e;
   --cluster-2: #161617;
   --cluster-3: #2f6fd6;
@@ -43,9 +38,6 @@
   --line: #38383c;
   --accent: #ff6a70;
   --on-accent: #131314;
-  --class-a: #ee2f3d;
-  --class-b: #ededee;
-  --field-mid: #1d1b1c;
   --cluster-1: #ff4a55;
   --cluster-2: #ededee;
   --cluster-3: #6ba0ff;
@@ -63,9 +55,6 @@
     --line: #38383c;
     --accent: #ff6a70;
     --on-accent: #131314;
-    --class-a: #ee2f3d;
-    --class-b: #ededee;
-    --field-mid: #1d1b1c;
     --cluster-1: #ff4a55;
     --cluster-2: #ededee;
     --cluster-3: #6ba0ff;
@@ -144,20 +133,43 @@ footer a:hover { color: #ff6a70; }
 .choices label:hover span { border-color: var(--ink); }
 .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .choices input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-.choices i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--field-mid); box-sizing: content-box; }
+.choices i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-sizing: content-box; }
 .button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 0.95rem; }
 .button:hover { background: var(--ink); color: var(--bg); }
 input[type="range"] { accent-color: var(--accent); height: 44px; }
 
 /* ---------- Home: hero ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: min(calc(100svh - 64px), 820px); }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 .hero-text { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 48px clamp(24px, 4vw, 64px) 48px max(var(--gutter), calc((100vw - 1240px) / 2)); }
 .hero-text > p { font-size: 1.2rem; line-height: 1.5; }
-.hero-tool { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-#field { width: 100%; height: 100%; min-height: 340px; cursor: crosshair; background: var(--field-mid); touch-action: manipulation; }
-#field-controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 14px clamp(16px, 2vw, 24px); background: var(--panel); }
-#field-controls p { flex-basis: 100%; font-size: 0.95rem; max-width: none; }
-#field-readout { font-variant-numeric: tabular-nums; }
+/* The simulator keeps its own night palette in both themes */
+.hero-tool {
+  --bg: #0a1c42;
+  --panel: #061230;
+  --ink: #eef6ff;
+  --muted: #a3bbdf;
+  --line: #29447c;
+  --accent: #38c4ff;
+  --class-a: #ff2d48;
+  --class-b: #2696ff;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+  height: clamp(690px, calc(100svh - 64px), 920px);
+  color: var(--ink);
+  background: radial-gradient(90% 60% at 15% 10%, #0d3a6e 0%, transparent 70%), radial-gradient(70% 50% at 95% 35%, #2a1466 0%, transparent 70%), #050e26;
+}
+#network { width: 100%; height: 100%; }
+#field { width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; -webkit-mask-image: linear-gradient(transparent, #000 36px); mask-image: linear-gradient(transparent, #000 36px); }
+#field-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 14px clamp(16px, 2vw, 24px) 18px; background: var(--panel); }
+#field-controls p { flex-basis: 100%; font-size: 0.95rem; line-height: 1.45; max-width: none; color: var(--muted); }
+#field-controls .button { background: #d91f3a; color: #fff; }
+#field-controls .button.quiet { background: none; border: 1px solid var(--line); color: var(--ink); min-width: 92px; }
+#field-controls .button:hover { background: var(--ink); color: var(--panel); }
+.figures { display: flex; flex: 1 1 100%; align-items: end; gap: clamp(16px, 3vw, 32px); }
+.stats { display: flex; gap: inherit; }
+.stats dt { color: var(--muted); font-size: 0.85rem; line-height: 1.3; }
+.stats dd { font-size: 1.4rem; font-weight: 700; font-stretch: 112%; line-height: 1.2; font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+#loss { flex: 1; height: 44px; width: 0; }
 
 /* ---------- Home: featured work ---------- */
 .feature { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); align-items: center; }
@@ -253,9 +265,10 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
   .hero, .feature, .about, .split { grid-template-columns: minmax(0, 1fr); }
-  .hero { min-height: 0; }
+  .hero-tool { height: auto; grid-template-rows: auto; }
   .hero-text { padding: 44px var(--gutter) 36px; }
-  #field { height: min(56svh, 460px); }
+  #network { height: 270px; }
+  #field { height: 320px; }
   .feature.flip .feature-text { order: 0; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about img { max-width: 340px; }

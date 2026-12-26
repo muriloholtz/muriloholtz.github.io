@@ -30,9 +30,9 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-## Change the styles
+## Change styles or scripts
 
-After editing `styles.css`, raise the number in `styles.css?v=2` in every page. Otherwise returning visitors may see the new page with the old styles still in their browser's cache.
+Browsers keep old files for a while. After editing `styles.css` or `js/hero.js`, raise the number after `?v=` wherever a page loads it, so returning visitors do not get the new page with old files.
 
 ## Add a project
 
