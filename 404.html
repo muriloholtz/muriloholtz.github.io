@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Page not found | Murilo Holtz Foltran</title>
+  <meta name="description" content="This page does not exist.">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Page not found | Murilo Holtz Foltran">
+  <meta property="og:description" content="This page does not exist.">
+  <meta property="og:image" content="https://muriloholtz.github.io/assets/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply a saved theme before the first paint
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script type="module" src="js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="404.html#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="index.html">Murilo Holtz<span class="rest"> Foltran</span></a>
+    <nav aria-label="Main">
+      <a href="index.html#projects">Projects</a>
+      <a href="about.html">About me</a>
+    </nav>
+    <button id="theme" type="button" aria-label="Change theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="band">
+      <div class="case-head">
+        <h1>This page doesn’t exist</h1>
+        <p class="lead">The address may have changed or been mistyped.</p>
+        <ul class="links">
+          <li><a href="index.html">Go to the home page</a></li>
+          <li><a href="index.html#projects">See the projects</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band">
+    <div class="row">
+      <div>
+        <h2>Let’s talk about data</h2>
+        <p>Murilo Holtz Foltran, Brazil</p>
+      </div>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/muriloholtz/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/muriloholtz" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+</body>
+</html>

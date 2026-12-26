@@ -1,227 +1,229 @@
 <!DOCTYPE html>
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<script>
-    // Função que adiciona a classe 'fade-out' ao clicar no link
-    document.addEventListener('DOMContentLoaded', function() {
-        const links = document.querySelectorAll('a'); // Seleciona todos os links
-
-        // Adiciona um evento de clique a todos os links
-        links.forEach(function(link) {
-            link.addEventListener('click', function(event) {
-                event.preventDefault(); // Previne o redirecionamento imediato
-
-                // Aplica a transição de fade out
-                document.body.classList.add('fade-out');
-
-                // Redireciona após a transição (500ms para coincidir com o CSS)
-                setTimeout(function() {
-                    window.location.href = link.href;
-                }, 500);
-            });
-        });
-    });
-</script>
-
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Murilo Holtz Foltran | Data Science and Machine Learning</title>
-        <link rel="stylesheet" href="styles.css">
-        <link rel="icon" href="favicon.png" type="image/png"> 
-    </head>
-    <body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Murilo Holtz Foltran | Data Science and Machine Learning</title>
+  <meta name="description" content="Data science and machine learning portfolio of Murilo Holtz Foltran: medical imaging, forecasting, clustering and data analysis.">
+  <link rel="canonical" href="https://muriloholtz.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Murilo Holtz Foltran | Data Science and Machine Learning">
+  <meta property="og:description" content="Data science and machine learning portfolio of Murilo Holtz Foltran: medical imaging, forecasting, clustering and data analysis.">
+  <meta property="og:image" content="https://muriloholtz.github.io/assets/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply a saved theme before the first paint
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script type="module" src="js/site.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Murilo Holtz Foltran",
+      "url": "https://muriloholtz.github.io/",
+      "image": "https://muriloholtz.github.io/profile.png",
+      "alumniOf": "Federal University of São Paulo",
+      "knowsAbout": ["Data Science", "Machine Learning", "Python", "SQL"],
+      "sameAs": ["https://www.linkedin.com/in/muriloholtz/", "https://github.com/muriloholtz"]
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="index.html#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="index.html">Murilo Holtz<span class="rest"> Foltran</span></a>
+    <nav aria-label="Main">
+      <a href="index.html#projects">Projects</a>
+      <a href="about.html">About me</a>
+    </nav>
+    <button id="theme" type="button" aria-label="Change theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </header>
 
-    <header>
-        <nav>
-            <span><a href="">Home</a></span>
-            Murilo Holtz Foltran
-            <span><a href="about.html">About me</a></span>
-        </nav>
-    </header>
-
-<div id="aboutMeModal" class="modal">
-    <div class="modal-content">
-        <span id="closeModal" class="close-btn">&times;</span>
-        <p>Bachelor in Science and Technology, completing my second degree in Computer Science at the Federal University of São Paulo. Always focused on learning and becoming an even better data scientist.
-
-            During my undergraduate studies, I participated in a web development project that resulted in publication in the Institute Of Physics magazine. Additionally, I worked for two years as a data scientist intern at Akaer, where I was responsible for creating and managing the database, developing skills such as SQL, VBA, Python and others. Last year, I completed my final work on the topic "Classification of brain tumors using convolutional neural networks and magnetic resonance images" in which I use Machine Learning models to classify these images.
-            
-            I appreciate a good movie and book. I believe that our personal preferences help us to perceive things more accurately and solve problems.
-            </p>
-    </div>
-</div>
-
-
-    <section class="services">
-        
-
-        <div class="services-grid">
-            <div class="service">
-                <img src="icon1.png" alt="Data Science">
-                <h3>Data</h3>
-                <p>Data projects involving data collection, cleaning, analysis, statistical modeling, result visualization, and the implementation of data-driven solutions. These projects cover from initial exploration to delivering practical insights for decision-making, using tools like Python, SQL, and more.</p>
-            </div>
-            
-            <div class="service">
-                <img src="icon2.png" alt="Machine Learning">
-                <h3>Machine Learning</h3>
-                <p>Machine Learning projects that implement predictive models in both supervised and unsupervised learning. The projects showcase use cases in classification, regression, clustering and neural networks | Model optimization and performance analysis using metrics like accuracy, recall and F1-score.</p>
-            </div>
-            
-            <div class="service">
-                <img src="icon3.png" alt="Articles">
-                <h3>Articles</h3>
-                <p>Articles and publications on various technology topics, including Data Science, Machine Learning, and software development. These articles provide description and best practices on these topics and algorithms implemented | Emphasizing continuous learning and knowledge sharing.</p>
-            </div>
-        </div>
+  <main id="main">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>I teach models to tell things apart</h1>
+        <p>I’m Murilo, and I work with data science and machine learning. I’ve used them to classify brain tumors, detect breast cancer and forecast energy demand.</p>
+        <ul class="links">
+          <li><a href="#projects">See the projects</a></li>
+          <li><a href="about.html">About me</a></li>
+          <li><a href="https://github.com/muriloholtz" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+      <div class="hero-tool">
+        <canvas id="field" role="img" aria-label="A neural network learning to separate two groups of points. The colored regions show its current answer."></canvas>
+        <form id="field-controls">
+          <p>This is a neural network training in your browser. Click the picture to add a point and watch it adapt. <span class="muted" id="field-readout"></span></p>
+          <fieldset class="choices" aria-label="Shape of the data">
+            <label><input type="radio" name="shape" value="moons" checked><span>Moons</span></label>
+            <label><input type="radio" name="shape" value="rings"><span>Rings</span></label>
+            <label><input type="radio" name="shape" value="spiral"><span>Spiral</span></label>
+          </fieldset>
+          <fieldset class="choices" aria-label="Group of the points you add">
+            <label><input type="radio" name="group" value="0" checked><span><i style="background: var(--class-a)"></i>Group A</span></label>
+            <label><input type="radio" name="group" value="1"><span><i style="background: var(--class-b)"></i>Group B</span></label>
+          </fieldset>
+          <button class="button">Restart</button>
+        </form>
+      </div>
     </section>
 
-    <div class="container">
+    <section class="band" id="projects">
+      <article class="feature">
+        <div class="feature-text">
+          <p class="figure-number">99.3%</p>
+          <h3><a href="p1dsml.html">Classification of brain tumors using convolutional neural networks</a></h3>
+          <p>An EfficientNet model that sorts MRI scans into glioma, meningioma, pituitary tumor or no tumor. It got 694 of 699 test scans right, and Grad-CAM shows where it was looking.</p>
+          <ul class="links">
+            <li><a href="p1dsml.html">Explore the results</a></li>
+            <li><a href="https://github.com/muriloholtz/classification_of_brain_tumor/blob/main/brain_tumor_classification.ipynb" target="_blank" rel="noopener">Notebook</a></li>
+            <li><a href="https://repositorio.unifesp.br/items/ff6c4250-863b-43a0-bbd6-abf06a165123" target="_blank" rel="noopener">Thesis</a></li>
+          </ul>
+        </div>
+        <figure>
+          <a class="pair" href="p1dsml.html"><img src="assets/img/mri-axial.webp" width="560" height="560" alt="MRI scan of a brain with a bright tumor"><img src="assets/img/cam-axial.webp" width="560" height="560" alt="The same scan with the model’s attention overlaid, warmest near the tumor"></a>
+          <figcaption>Left, the scan. Right, the regions that weighed most in the model’s decision.</figcaption>
+        </figure>
+      </article>
 
-        <aside class="sidebar">
-            <img src="profile.png" alt="Profile Picture">
-            <p>Bachelor of Science and Technology, currently finishing my second degree in Computer Science. In love with programming, Machine Learning and data.</p>
-            <div class="social-icons">
-                
-                <a href="https://www.linkedin.com/in/muriloholtz/" target="_blank"><img src="linkedin.png" alt="LinkedIn"></a>
-                <a href="https://github.com/muriloholtz" target="_blank"><img src="github.png" alt="GitHub"></a>
-            </div>
-        </aside>
-        
+      <article class="feature flip">
+        <div class="feature-text">
+          <p class="figure-number">51 of 53</p>
+          <h3><a href="p2dsml.html">Breast cancer detection with machine learning and classification algorithms</a></h3>
+          <p>Four classifiers and a self-organizing map, applied to cell measurements from 569 patients. The random forest found 51 of the 53 malignant cases in the test set.</p>
+          <ul class="links">
+            <li><a href="p2dsml.html">Compare the models</a></li>
+            <li><a href="https://colab.research.google.com/drive/1QaIJh07BPz6B41tV4CaFBwkQl2Xr4r-x?usp=sharing" target="_blank" rel="noopener">Notebook</a></li>
+            <li><a href="https://github.com/muriloholtz/breastcancerdetection" target="_blank" rel="noopener">Code</a></li>
+          </ul>
+        </div>
+        <figure>
+          <div class="squares big" role="img" aria-label="53 squares, one per malignant case. 51 were found and 2 were missed."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="wrong"></i><i class="wrong"></i></div>
+          <figcaption>Each square is a malignant case in the test set. The two in red were missed.</figcaption>
+        </figure>
+      </article>
+    </section>
 
-        <section class="projects">
+    <section class="band tint" aria-labelledby="more">
+      <div class="intro"><h2 id="more">More projects</h2></div>
+      <form class="filter-row" id="filter">
+        <fieldset class="choices" aria-label="Filter projects">
+          <label><input type="radio" name="topic" value="all" checked><span>All</span></label>
+          <label><input type="radio" name="topic" value="ml"><span>Machine learning</span></label>
+          <label><input type="radio" name="topic" value="data"><span>Data analysis</span></label>
+          <label><input type="radio" name="topic" value="web"><span>Web development</span></label>
+        </fieldset>
+        <output class="muted small" id="filter-count">7 projects shown</output>
+      </form>
+      <div class="grid">
+        <article class="card wide" data-topics="web">
+          <img src="assets/img/p8-fnb.webp" width="650" height="340" loading="lazy" alt="Home page of the Física Nuclear Brasil website">
+          <div>
+            <h3>Information and communication technologies to disseminate nuclear physics in Brazil</h3>
+            <p>I helped build Física Nuclear Brasil, a website that shares nuclear physics opportunities, events and scholarships with academic and general audiences. The project led to a publication with the Institute of Physics (IOP).</p>
+            <ul class="links">
+              <li><a href="https://fisicanuclear.com.br" target="_blank" rel="noopener">Visit the site</a></li>
+              <li><a href="https://iopscience.iop.org/article/10.1088/1742-6596/2340/1/012052" target="_blank" rel="noopener">Read the article</a></li>
+            </ul>
+          </div>
+        </article>
+        <article class="card" data-topics="ml data">
+          <img src="assets/img/p7-heart.webp" width="650" height="340" loading="lazy" alt="Correlation matrix, histograms and model comparison for heart data">
+          <h3>Exploring heart data and classifying risk</h3>
+          <p>An exploration of health metrics from heart patients, such as age, blood pressure and heart rate, followed by four predictive models. Missing a positive diagnosis is the costly mistake, so recall on the positive class was the key metric.</p>
+        </article>
+        <article class="card" data-topics="ml data">
+          <img src="assets/img/p3-XGBoost.webp" width="650" height="340" loading="lazy" alt="Energy demand over time with the model’s predictions">
+          <h3>Time series forecasting with XGBoost</h3>
+          <p>Predicting energy consumption in Python with an XGBoost model trained on historical demand.</p>
+          <ul class="links">
+            <li><a href="https://colab.research.google.com/drive/1mMJ5XlKjn_qHcznWwi36_WSKQopyKnwL?usp=sharing" target="_blank" rel="noopener">Notebook</a></li>
+            <li><a href="https://github.com/muriloholtz/time_series_forecasting_w_XGBoost/blob/main/time_series_forecasting_w_XGBoost.ipynb" target="_blank" rel="noopener">Code</a></li>
+          </ul>
+        </article>
+        <article class="card" data-topics="data">
+          <img src="assets/img/p4-fred.webp" width="650" height="340" loading="lazy" alt="Line charts of economic indicators by US state">
+          <h3>Exploratory analysis of economic data</h3>
+          <p>Economic indicators pulled from the FRED API, then cleaned, joined and analyzed with pandas.</p>
+          <ul class="links">
+            <li><a href="https://colab.research.google.com/drive/1tla9a2UPGgNUzIqyw6xzBGq3wYc8ImSI?usp=sharing" target="_blank" rel="noopener">Notebook</a></li>
+            <li><a href="https://github.com/muriloholtz/economic_data_analysis/blob/main/economic_data_analysis.ipynb" target="_blank" rel="noopener">Code</a></li>
+          </ul>
+        </article>
+        <article class="card" data-topics="ml">
+          <img src="assets/img/p5-iris.webp" width="650" height="340" loading="lazy" alt="Scatter plots of iris measurements colored by species">
+          <h3>Classification algorithms on the Iris dataset</h3>
+          <p>KNN, Naive Bayes and Hunt’s algorithm written from scratch, then SVM and MLP with scikit-learn, on three iris species with 50 samples each.</p>
+          <ul class="links">
+            <li><a href="https://colab.research.google.com/drive/1dfI1twAIBGb7UJna3posjjmtAWBJIgAJ?usp=sharing" target="_blank" rel="noopener">Notebook</a></li>
+          </ul>
+        </article>
+        <article class="card" data-topics="ml">
+          <img src="assets/img/p6-clustering.webp" width="650" height="340" loading="lazy" alt="Clusters found by K-means and single linkage">
+          <h3>Comparing clustering algorithms on diverse datasets</h3>
+          <p>K-means and single linkage run on three different datasets, with the results plotted in matplotlib to see which did the better job.</p>
+          <ul class="links">
+            <li><a href="https://colab.research.google.com/drive/1zD5M_T--WJvxCwOemLocA0aXMS-mMizm?usp=sharing" target="_blank" rel="noopener">Notebook</a></li>
+            <li><a href="#clustering">Try it below</a></li>
+          </ul>
+        </article>
+        <article class="card" data-topics="ml">
+          <img src="assets/img/p0-IMDb.webp" width="650" height="340" loading="lazy" alt="Python code loading the IMDb reviews dataset">
+          <h3>Movie reviews: natural language processing</h3>
+          <p>In progress. Classifying IMDb reviews as positive or negative with classical models and deep learning.</p>
+        </article>
+      </div>
+    </section>
 
-            <div class="project-in-progress">
-                <div class="project-image-progress"><img src="projects/p0-IMDb.png" alt="Project0"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span class="in-progress">IN PROGRESS</span> <span>#datascience</span> <span>#NLP</span></p>
-                    <h3 class="project-title">Movie reviews for natural language processing and text analytics</h3>
-                    <p>In this project, I'm developing models to predict the number of positive and negative reviews based on sentiments of a IMDb dataset. This is being developed by using different classification models and deep learning models.</p>
-                    <div class="project-icons">
-                        <a><img src="colab.webp" alt="Project Link"></a>
-                        <a><img src="github.png" alt="GitHub"></a>
-                        <a><img src="pdf.png" alt="Text"></a>
-                    </div>
-                </div>
-            </div>
+    <section class="band" id="clustering" aria-labelledby="clustering-title">
+      <div class="intro">
+        <h2 id="clustering-title">Same points, two algorithms</h2>
+        <p>One of my studies compared K-means with single linkage. Neither wins everywhere: <span style="white-space: nowrap">K-means</span> looks for compact groups, while single linkage follows chains of neighbors. Change the data and see which one copes.</p>
+      </div>
+      <form id="cluster-controls">
+        <fieldset class="choices" aria-label="Data">
+          <label><input type="radio" name="data" value="moons" checked><span>Moons</span></label>
+          <label><input type="radio" name="data" value="rings"><span>Rings</span></label>
+          <label><input type="radio" name="data" value="blobs"><span>Blobs</span></label>
+        </fieldset>
+        <label class="k">Groups <input type="range" name="k" min="2" max="6" value="2"> <output name="shown">2</output></label>
+        <button class="button">New points</button>
+      </form>
+      <div class="versus">
+        <article>
+          <canvas id="kmeans" role="img" aria-label="Points colored by K-means group"></canvas>
+          <header><h3>K-means</h3><strong id="kmeans-score" aria-live="polite"></strong></header>
+          <p class="muted">Moves each center to the middle of its closest points until nothing changes.</p>
+        </article>
+        <article>
+          <canvas id="linkage" role="img" aria-label="Points colored by single linkage group"></canvas>
+          <header><h3>Single linkage</h3><strong id="linkage-score" aria-live="polite"></strong></header>
+          <p class="muted">Joins the two closest groups, again and again, until the chosen number is left.</p>
+        </article>
+      </div>
+      <p class="muted small" style="margin-top: 20px; max-width: none">The score is the Rand index: the share of point pairs correctly kept together or apart.</p>
+    </section>
+  </main>
 
-
-            <div class="project">
-                <div class="project-image"><a href="p1dsml.html"><img src="projects/p1-braintumor.png" alt="Project1"></a></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#datascience</span> <span>#machinelearning</span></p>
-                    <h3 class="project-title">Classification of brain tumors using convolutional neural networks</h3>
-                    <p>In this work, Convolutional Neural Networks were developed for brain tumor detection from different datasets. In addition to the implementation, the algorithms were validated based on metrics that direct us to choose the best model.</p>
-                    <div class="project-icons">
-                        <a href="https://github.com/muriloholtz/classification_of_brain_tumor/blob/main/brain_tumor_classification.ipynb" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="https://github.com/muriloholtz/classification_of_brain_tumor/blob/main/brain_tumor_classification.ipynb" target="_blank"><img src="github.png" alt="GitHub"></a>
-                        <a href="https://repositorio.unifesp.br/items/ff6c4250-863b-43a0-bbd6-abf06a165123" target="_blank"><img src="pdf.png" alt="Text"></a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="project">
-                <div class="project-image"><a href="p2dsml.html"><img src="projects/p2-breastcancer.png" alt="Project1"></a></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#medicaldata</span> <span>#machinelearning</span> <span>#python</span></p>
-                    <h3>Breast cancer detection with machine learning and classification algorithms</h3>
-                    <p>This project involved data cleaning and the application of various techniques such as Self-Organizing Maps, Logistic Regression, KNN, Decision Trees, and Random Forests for data analysis and breast cancer detection using a dataset of 569 patients.</p>
-                    <div class="project-icons">
-                        <a href="https://colab.research.google.com/drive/1QaIJh07BPz6B41tV4CaFBwkQl2Xr4r-x?usp=sharing" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="https://github.com/muriloholtz/breastcancerdetection" target="_blank"><img src="github.png" alt="GitHub"></a>
-                        <a href="https://github.com/muriloholtz/breastcancerdetection" target="_blank"><img src="pdf.png" alt="Text"></a>
-                    </div>
-                </div>
-            </div>
-
-
-            <div class="project">
-                <div class="project-image"><img src="projects/p7-heart.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#medicaldata</span> <span>#EDA</span> <span>#machinelearning</span> <span>#python</span></p>
-                    <h3>Heart risk: Exploring Heart Data and classificating risk</h3>
-                    <p>In this project, a dataset containing various health metrics from heart patients (such as age, blood pressure, heart rate, and more) was explored. Foir predictive models were developed. Due to the serious consequences of missing a positive diagnosis, I focused on ensuring that the model captures all potential cases. As such, recall for the positive class is a key performance metric.</p>
-                    <div class="project-icons">
-                        <a href="#"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="#"><img src="github.png" alt="GitHub"></a>
-                    </div>
-                </div>
-            </div>
-
-            
-            <div class="project">
-                <div class="project-image"><img src="projects/p3-XGBoost.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#datascience</span> <span>#machinelearning</span></p>
-                    <h3>Time series forecasting with XGBoost</h3>
-                    <p>Time series forecasting in Python using a Machine Learning model XGBoost to predict energy consumption</p>
-                    <div class="project-icons">
-                        <a href="https://colab.research.google.com/drive/1mMJ5XlKjn_qHcznWwi36_WSKQopyKnwL?usp=sharing" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="https://github.com/muriloholtz/time_series_forecasting_w_XGBoost/blob/main/time_series_forecasting_w_XGBoost.ipynb" target="_blank"><img src="github.png" alt="GitHub"></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="project">
-                <div class="project-image"><img src="projects/p4-fred.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#economicdata</span> <span>#EDA</span> <span>#python</span></p>
-                    <h3>Exploratory analysis of economic data</h3>
-                    <p>An economic data analysis notebook with python pandas and Fred API. The data was pulled down for different economic indicators, cleaned and joined.</p>
-                    <div class="project-icons">
-                        <a href="https://colab.research.google.com/drive/1tla9a2UPGgNUzIqyw6xzBGq3wYc8ImSI?usp=sharing" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="https://github.com/muriloholtz/economic_data_analysis/blob/main/economic_data_analysis.ipynb" target="_blank"><img src="github.png" alt="GitHub"></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="project">
-                <div class="project-image"><img src="projects/p5-iris.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#machinelearning</span> <span>#python</span></p>
-                    <h3>Development of classification algorithms with Iris Species dataset</h3>
-                    <p>In this work, algorithms such as KNN, Naive Bayes and Hunt were developed from scratch. Then, SVM and MLP were developed using sklearn. The dataset used includes three iris species with 50 samples each as well as some properties about each flower.</p>
-                    <div class="project-icons">
-                        <a href="https://colab.research.google.com/drive/1dfI1twAIBGb7UJna3posjjmtAWBJIgAJ?usp=sharing" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                        <a href="https://muriloholtz.github.io/post-Iris.pdf" target="_blank"><img src="pdf.png" alt="Text"></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="project">
-                <div class="project-image"><img src="projects/p6-clustering.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#grad</span> <span>#study</span> <span>#python</span></p>
-                    <h3>Comparative analysis of clustering algorithms on diverse datasets</h3>
-                    <p>K-Means and Single Linkage were excecuted in three different datasets to analyse these clustering algorithms. Through graphics plotted with matplotlib, we can determine which one did a better job.</p>
-                    <div class="project-icons">
-                        <a href="https://colab.research.google.com/drive/1zD5M_T--WJvxCwOemLocA0aXMS-mMizm?usp=sharing" target="_blank"><img src="colab.webp" alt="Project Link"></a>
-                    </div>
-                </div>
-            </div>
-
-            
-
-            <div class="project">
-                <div class="project-image"><img src="projects/p8-fnb.png" alt="Project1"></div>
-                <div class="project-details">
-                    <p class="hashtags"><span>#webdev</span> <span>#html</span> <span>#css</span> <span>#php</span></p>
-                    <h3>Information and Communication Technologies to disseminate nuclear physics in Brazil</h3>
-                    <p>In this project, that lead to a publication in the Institute Of Physics (IOP) magazine, a website under the name Física Nuclear Brasil was developed to disseminate nuclear physics-related opportunities, events, scholarships, and other types of relevant content that may be of interest to the academic and non-academic public. </p>
-                    <div class="project-icons">
-                        <a href="https://fisicanuclear.com.br" target="_blank"><img src="web.png" alt="Web"></a>
-                        <a href="https://iopscience.iop.org/article/10.1088/1742-6596/2340/1/012052"><img src="iop.png" alt="Text"></a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
+  <footer class="band">
+    <div class="row">
+      <div>
+        <h2>Let’s talk about data</h2>
+        <p>Murilo Holtz Foltran, Brazil</p>
+      </div>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/muriloholtz/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/muriloholtz" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
     </div>
-
-        <script src="scripts.js"></script>
-    </body>
-    </html>
-    
+  </footer>
+  <script type="module" src="js/hero.js"></script>
+  <script type="module" src="js/clustering.js"></script>
+</body>
+</html>

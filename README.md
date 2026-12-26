@@ -1,51 +1,37 @@
-## Developer Portfolio Landing Page Template
+# muriloholtz.github.io
 
-### Introduction
+My data science and machine learning portfolio: <https://muriloholtz.github.io>
 
-Use this template if you need a quick developer / data science portfolio! Based on a Minimal Jekyll theme for GitHub Pages.
+Plain HTML, CSS and JavaScript modules, with no framework, dependencies or build step. GitHub Pages serves the files as they are.
 
-<img src="images/demo.gif?raw=true"/>
+## What is where
 
-### Installation
+| Path | Contents |
+| --- | --- |
+| `index.html` | Home: projects, live neural network and clustering comparison |
+| `about.html` | About me |
+| `p1dsml.html`, `p2dsml.html` | Case studies: brain tumors and breast cancer |
+| `404.html` | Page shown for unknown addresses |
+| `styles.css` | All styles. Colors for both themes are variables at the top |
+| `js/network.js` | Neural network with backpropagation and Adam, written from scratch |
+| `js/hero.js` | Draws and trains that network at the top of the home page |
+| `js/clustering.js` | K-means and single linkage, written from scratch |
+| `js/brain-tumor.js`, `js/breast-cancer.js` | Interactive results, with numbers taken from the project notebooks |
+| `js/site.js` | Theme switch and project filter |
+| `design/` | Design portfolio (separate styles) |
 
-See full step by step tutorial [on Medium](https://medium.com/@evanca/set-up-your-portfolio-website-in-less-than-10-minutes-with-github-pages-d0efa8ff56fd).
-___
+## Run it locally
 
-You can use the editor on GitHub to maintain and preview the content for your website in Markdown files.
+JavaScript modules need a server, so opening the file directly is not enough:
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
-
-### Markdown
-
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
-
-```markdown
-Syntax highlighted code block
-
-# Header 1
-## Header 2
-### Header 3
-
-- Bulleted
-- List
-
-1. Numbered
-2. List
-
-**Bold** and _Italic_ and `Code` text
-
-[Link](url) and ![Image](src)
+```bash
+python3 -m http.server 8000
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
+Then open <http://localhost:8000>.
 
-### Roadmap
+## Add a project
 
-See the [open issues](https://github.com/evanca/quick-portfolio/issues) for a list of proposed features (and known issues).
-___
+Copy an `<article class="card">` in `index.html`, change its image, text and links, and set `data-topics` to any of `ml`, `data` and `web` so the filter finds it.
 
-### References
-
-[1] Jekyll theme "Minimal" for GitHub Pages: https://github.com/pages-themes/minimal (CC0 1.0 Universal License)
-<br>[2] Dummy photo via: https://pixabay.com/photos/man-male-adult-person-caucasian-1209494/ (Pixabay License)
-<br>[3] Dummy thumbnail image created by rawpixel.com: https://www.freepik.com/free-vector/set-elements-infographic_2807573.htm (Standard Freepik License)
+The Archivo typeface is distributed under the SIL Open Font License (`assets/fonts/OFL.txt`).

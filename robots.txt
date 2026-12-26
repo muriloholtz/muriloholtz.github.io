@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muriloholtz.github.io/sitemap.xml
