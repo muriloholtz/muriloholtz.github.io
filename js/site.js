@@ -1,23 +1,4 @@
-// Shared by every page: the light/dark switch and the project filter.
-const root = document.documentElement;
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-const toggle = document.querySelector('#theme');
-
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
-const describe = () => toggle.setAttribute('aria-label', isDark() ? 'Use light theme' : 'Use dark theme');
-
-toggle.addEventListener('click', () => {
-  root.dataset.theme = isDark() ? 'light' : 'dark';
-  try {
-    localStorage.setItem('theme', root.dataset.theme);
-  } catch {
-    // Storage can be blocked; the theme then lasts for this page only.
-  }
-  describe();
-});
-systemDark.addEventListener('change', describe);
-describe();
-
+// Project filter on the home page.
 const filter = document.querySelector('#filter');
 if (filter) {
   const cards = [...document.querySelectorAll('[data-topics]')];

@@ -68,15 +68,6 @@ export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 export const token = (name) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Run `callback` whenever the page changes between light and dark. */
-export function onThemeChange(callback) {
-  new MutationObserver(callback).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', callback);
-}
-
 /** Size a canvas for the screen's pixel density. Returns its CSS size. */
 export function fitCanvas(canvas) {
   const { width, height } = canvas.getBoundingClientRect();

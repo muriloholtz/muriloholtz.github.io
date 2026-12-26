@@ -1,5 +1,5 @@
 // K-means and single linkage, both from scratch, running on the same points.
-import { datasets, random, reducedMotion, token, onThemeChange, fitCanvas } from './data.js';
+import { datasets, random, reducedMotion, token, fitCanvas } from './data.js';
 
 const form = document.querySelector('#cluster-controls');
 const views = {
@@ -187,7 +187,6 @@ new ResizeObserver(() => {
   measure();
   draw();
 }).observe(views.kmeans.canvas);
-onThemeChange(draw);
 // Play once, the first time the section is properly on screen.
 new IntersectionObserver((entries, observer) => {
   if (!entries[0].isIntersecting) return;

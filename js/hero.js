@@ -5,6 +5,7 @@ import { datasets, random, reducedMotion, fitCanvas } from './data.js';
 
 const SIZES = [2, 8, 8, 1]; // inputs, two hidden layers, one answer
 const MAX_STEPS = 1600;
+const REACH = 1.12; // how far the map's colour extends, in data units
 const CELL = 8; // the map is evaluated every CELL pixels, then smoothed
 const PROBE_TIME = 2400; // how long each example is shown, in milliseconds
 
@@ -18,6 +19,7 @@ const $ = (selector) => document.querySelector(selector);
 const netCanvas = $('#network');
 const mapCanvas = $('#field');
 const lossCanvas = $('#loss');
+const spaceCanvas = $('#space');
 const form = $('#field-controls');
 const pauseButton = $('#pause');
 const net = netCanvas.getContext('2d');
@@ -29,8 +31,9 @@ const rgba = ([r, g, b], alpha = 1) => `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alp
 let points, network, sizes, nodes, history, result, probe, probeSince, frame;
 let hovering = false;
 let paused = false;
+let frames = 0;
 let visible = true;
-let seed = 4;
+let seed = 51; // a first example with a tidy boundary
 
 // ---------- Drawing helpers ----------
 
@@ -62,19 +65,43 @@ function circle(context, x, y, radius, fill) {
   context.fill();
 }
 
-const stars = (() => {
-  const rand = random(9);
-  return Array.from({ length: 46 }, () => ({ x: rand(), y: rand(), r: 0.6 + 1.5 * rand(), phase: 6 * rand() }));
-})();
+// ---------- The sky behind the whole section ----------
+
+let stars = [];
+function placeStars() {
+  const { width, height } = sizes.space;
+  const rand = random(21);
+  stars = Array.from({ length: Math.round((width * height) / 5200) }, () => {
+    const size = rand() ** 5; // mostly tiny, a few bright ones
+    return {
+      x: rand() * width,
+      y: rand() * height,
+      r: 0.5 + 1.5 * size,
+      light: 0.25 + 0.6 * rand() * (0.4 + size),
+      phase: 6.3 * rand(),
+      colour: [[214, 232, 255], CYAN, [196, 170, 255]][Math.floor(rand() * 2.4)],
+    };
+  });
+}
+
+function drawSky(time) {
+  const context = spaceCanvas.getContext('2d');
+  context.clearRect(0, 0, sizes.space.width, sizes.space.height);
+  for (const { x, y, r, light, phase, colour } of stars) {
+    const alpha = light * (0.75 + 0.25 * Math.sin(time / 1100 + phase));
+    if (r > 1.2) glow(context, x, y, r * 7, colour, alpha * 0.7);
+    circle(context, x, y, r, rgba(colour, alpha));
+  }
+}
 
 // ---------- The network ----------
 
 function placeNodes() {
   const { width, height } = sizes.net;
-  const side = Math.max(34, width * 0.09);
+  const side = Math.max(44, width * 0.1);
   nodes = SIZES.map((count, l) => {
     const x = side + (l / (SIZES.length - 1)) * (width - 2 * side);
-    const gap = Math.min((height - 48) / 8, count < 4 ? 64 : 60);
+    const gap = Math.min((height - 64) / 8, count < 4 ? 64 : 60);
     return Array.from({ length: count }, (_, i) => ({
       // A small stagger keeps the columns from looking like a table.
       x: x + (count > 2 ? (i % 2 ? 1 : -1) * width * 0.014 : 0),
@@ -114,7 +141,6 @@ function strongestPath(values) {
 function drawNetwork(time) {
   const { width, height } = sizes.net;
   net.clearRect(0, 0, width, height);
-  for (const s of stars) circle(net, s.x * width, s.y * height, s.r, rgba(CYAN, 0.22 + 0.18 * Math.sin(time / 900 + s.phase)));
 
   const answer = network.predict(probe.x, probe.y);
   const values = [[probe.x, probe.y], ...network.layers.map((layer) => Array.from(layer.a))];
@@ -179,7 +205,7 @@ function drawNetwork(time) {
       const level = last ? 1 : Math.min(1, Math.abs(values[l][i]));
       const colour = last ? answerColour : chosen ? VIOLET : CYAN;
       const radius = last ? base * 1.7 : base;
-      glow(net, x, y, radius * (chosen ? 4 : 2.8), colour, chosen ? 0.85 : 0.15 + 0.5 * level);
+      glow(net, x, y, radius * (last ? 3 : chosen ? 4 : 2.8), colour, chosen ? 0.85 : 0.15 + 0.5 * level);
       circle(net, x, y, radius, rgba(colour));
       circle(net, x, y, radius * 0.74, rgba(NAVY));
       circle(net, x, y, radius * (0.18 + 0.4 * level), rgba(mix(colour, [255, 255, 255], 0.35)));
@@ -201,9 +227,16 @@ function drawNetwork(time) {
 const small = document.createElement('canvas');
 let boundary = [];
 
-const scale = () => Math.min(sizes.map.width * 0.42, sizes.map.height * 0.46);
+const scale = () => Math.min(sizes.map.width, sizes.map.height) * 0.445;
 const toScreen = (p) => [sizes.map.width / 2 + p.x * scale(), sizes.map.height / 2 - p.y * scale()];
 const toData = (x, y) => [(x - sizes.map.width / 2) / scale(), (sizes.map.height / 2 - y) / scale()];
+
+/** 1 around the examples, easing to 0 so the map dissolves into the sky before its edges. */
+function fade(px, py) {
+  const [x, y] = toData(px, py);
+  const t = Math.min(1, Math.max(0, (REACH - Math.hypot(x, y)) / 0.42));
+  return t * t * (3 - 2 * t);
+}
 
 /** Ask the network about a grid of positions, then trace where it is undecided. */
 function evaluateMap() {
@@ -218,8 +251,8 @@ function evaluateMap() {
     for (let c = 0; c < cols; c++, n++) {
       grid[n] = network.predict(...toData(c * CELL, r * CELL));
       const lean = grid[n] * 2 - 1;
-      const colour = mix(NAVY, lean > 0 ? BLUE : RED, 0.36 * Math.abs(lean) ** 1.4);
-      image.data.set([...colour, 255], n * 4);
+      const alpha = 0.5 * Math.abs(lean) ** 1.4 * fade(c * CELL, r * CELL);
+      image.data.set([...(lean > 0 ? BLUE : RED), 255 * alpha], n * 4);
     }
   }
   context.putImageData(image, 0, 0);
@@ -236,26 +269,31 @@ function evaluateMap() {
         const t = (0.5 - v) / (v2 - v);
         crossings.push([(x + (x2 - x) * t) * CELL, (y + (y2 - y) * t) * CELL]);
       });
-      for (let k = 0; k + 1 < crossings.length; k += 2) boundary.push([crossings[k], crossings[k + 1]]);
+      for (let k = 0; k + 1 < crossings.length; k += 2) boundary.push([crossings[k], crossings[k + 1], fade(...crossings[k])]);
     }
   }
 }
 
 function drawMap(time) {
   const { width, height } = sizes.map;
+  map.clearRect(0, 0, width, height);
   // Grid values sit on cell corners, so sample from the centre of each small pixel.
   map.drawImage(small, 0.5, 0.5, width / CELL, height / CELL, 0, 0, width, height);
 
-  map.beginPath();
-  for (const [from, to] of boundary) {
-    map.moveTo(...from);
-    map.lineTo(...to);
-  }
   map.lineCap = 'round';
-  for (const [lineWidth, alpha] of [[12, 0.12], [6, 0.22], [2, 0.95]]) {
-    map.lineWidth = lineWidth;
-    map.strokeStyle = `rgba(214, 238, 255, ${alpha})`;
-    map.stroke();
+  // The line fades with the map, so its pieces are drawn in ten groups of equal strength.
+  for (let level = 1; level <= 10; level++) {
+    map.beginPath();
+    for (const [from, to, strength] of boundary) {
+      if (Math.ceil(strength * 10) !== level) continue;
+      map.moveTo(...from);
+      map.lineTo(...to);
+    }
+    for (const [lineWidth, alpha] of [[12, 0.1], [6, 0.2], [2, 0.95]]) {
+      map.lineWidth = lineWidth;
+      map.strokeStyle = `rgba(214, 238, 255, ${(alpha * level) / 10})`;
+      map.stroke();
+    }
   }
 
   for (const p of points) {
@@ -319,6 +357,7 @@ function nextExample(time) {
 }
 
 function draw(time = performance.now()) {
+  if (frames++ % 5 === 0) drawSky(time); // slow twinkling needs few redraws
   drawNetwork(time);
   drawMap(time);
 }
@@ -362,7 +401,14 @@ function restart() {
 }
 
 function measure() {
-  sizes = { net: fitCanvas(netCanvas), map: fitCanvas(mapCanvas), loss: fitCanvas(lossCanvas) };
+  sizes = {
+    space: fitCanvas(spaceCanvas),
+    net: fitCanvas(netCanvas),
+    map: fitCanvas(mapCanvas),
+    loss: fitCanvas(lossCanvas),
+  };
+  frames = 0;
+  placeStars();
   placeNodes();
 }
 
@@ -409,7 +455,7 @@ new ResizeObserver(() => {
   evaluateMap();
   drawFigures();
   draw();
-}).observe($('.hero-tool'));
+}).observe($('.hero'));
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   if (visible) run();
@@ -417,4 +463,4 @@ new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     frame = 0;
   }
-}).observe($('.hero-tool'));
+}).observe($('.hero'));

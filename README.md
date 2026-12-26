@@ -12,12 +12,12 @@ Plain HTML, CSS and JavaScript modules, with no framework, dependencies or build
 | `about.html` | About me |
 | `p1dsml.html`, `p2dsml.html` | Case studies: brain tumors and breast cancer |
 | `404.html` | Page shown for unknown addresses |
-| `styles.css` | All styles. Colors for both themes are variables at the top |
+| `styles.css` | All styles. Colors are variables at the top |
 | `js/network.js` | Neural network with backpropagation and Adam, written from scratch |
 | `js/hero.js` | Draws and trains that network at the top of the home page |
 | `js/clustering.js` | K-means and single linkage, written from scratch |
 | `js/brain-tumor.js`, `js/breast-cancer.js` | Interactive results, with numbers taken from the project notebooks |
-| `js/site.js` | Theme switch and project filter |
+| `js/site.js` | Project filter |
 | `design/` | Design portfolio (separate styles) |
 
 ## Run it locally
@@ -32,7 +32,7 @@ Then open <http://localhost:8000>.
 
 ## Change styles or scripts
 
-Browsers keep old files for a while. After editing `styles.css` or `js/hero.js`, raise the number after `?v=` wherever a page loads it, so returning visitors do not get the new page with old files.
+Browsers keep old files for a while. After editing `styles.css` or a script, raise the number after `?v=` wherever a page loads it, so returning visitors do not get the new page with old files.
 
 ## Add a project
 
