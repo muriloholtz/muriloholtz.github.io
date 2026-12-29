@@ -29,6 +29,29 @@
   --radius: 6px;
 }
 
+/* Dark mode carries the night sky of the first section through the whole site */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071026;
+  --panel: #0d1a38;
+  --ink: #e9f0fb;
+  --muted: #a5b5d1;
+  --line: #263a64;
+  --accent: #ff6678;
+  --on-accent: #12081a;
+
+  --cluster-1: #ff4d63;
+  --cluster-2: #dce8fb;
+  --cluster-3: #4ba2ff;
+  --cluster-4: #f5b53d;
+  --cluster-5: #35c9b8;
+  --cluster-6: #b98aff;
+}
+[data-theme="dark"] footer.band { background: #040a1a; border-top: 1px solid var(--line); }
+[data-theme="dark"] .card > img { mix-blend-mode: normal; filter: grayscale(1) brightness(0.82); }
+[data-theme="dark"] .card:is(:hover, :focus-within) > img { filter: brightness(0.92); }
+[data-theme="dark"] .plate { background: #dfe6f2; }
+
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 @view-transition { navigation: auto; }
@@ -81,6 +104,31 @@ output { font-variant-numeric: tabular-nums; }
 .top nav { display: flex; gap: clamp(14px, 3vw, 32px); margin-left: auto; }
 .top nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); }
 .brand { font-weight: 700; font-stretch: 112%; white-space: nowrap; }
+
+/* The knob is a neuron, sliding along its connection */
+#theme { flex: none; position: relative; width: 60px; height: 44px; padding: 0; border: 0; background: none; }
+#theme::before { content: ""; position: absolute; inset: 8px 2px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); transition: border-color 0.2s; }
+#theme:hover::before { border-color: var(--accent); }
+#theme svg { position: absolute; top: 12px; left: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--bg); }
+#theme::after { content: ""; position: absolute; top: 21px; left: 32px; width: 18px; height: 2px; border-radius: 1px; background: var(--accent); }
+#theme[aria-checked="true"] svg { left: 34px; background: #38c4ff; color: #050e26; box-shadow: 0 0 12px 2px rgb(56 196 255 / 0.55); }
+#theme[aria-checked="true"]::after { left: 10px; background: #966cff; }
+#theme .moon, #theme[aria-checked="true"] .sun { display: none; }
+#theme[aria-checked="true"] .moon { display: inline; }
+
+/* Theme change: js/theme.js draws the dance and moves the cut between old and new page */
+#dance { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; z-index: 50; pointer-events: none; }
+#network { transition: opacity 0.26s; }
+#network.lent { opacity: 0; transition: none; }
+.dancing .top { view-transition-name: none; }
+.dancing #dance { view-transition-name: dance; }
+.dancing::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+.dancing::view-transition-new(root) { animation: hold 20s; mix-blend-mode: normal; clip-path: var(--cut-path); }
+.dancing::view-transition-group(dance) { animation: none; z-index: 10; }
+.dancing::view-transition-old(dance) { display: none; }
+.dancing::view-transition-new(dance) { animation: none; mix-blend-mode: normal; }
+/* Changes nothing: the browser keeps the transition open for as long as something runs */
+@keyframes hold { to { outline-width: 0; } }
 
 footer.band { background: #161617; color: #f2f2f3; padding-block: clamp(48px, 6vw, 80px); }
 footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px; }
@@ -258,12 +306,16 @@ figcaption { margin-top: 12px; color: var(--muted); font-size: 0.92rem; line-hei
   .grid, .card.wide, .versus, .patients, .history > li { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand .rest { display: none; }
+  .top { gap: 12px; }
+  .top nav { gap: 14px; }
   .top { font-size: 0.95rem; }
   #matrix { font-size: 0.8rem; border-spacing: 3px; }
   #matrix tr > :first-child { width: 86px; }
   #matrix thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; vertical-align: middle; height: 88px; }
 }
 @media (max-width: 385px) {
+  .top { font-size: 0.85rem; gap: 8px; }
+  .top nav { gap: 10px; }
   .together { gap: 4px; }
   .together .choices span { padding-inline: 10px; }
 }

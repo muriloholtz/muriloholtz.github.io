@@ -187,6 +187,7 @@ new ResizeObserver(() => {
   measure();
   draw();
 }).observe(views.kmeans.canvas);
+document.addEventListener('themechange', draw);
 // Play once, the first time the section is properly on screen.
 new IntersectionObserver((entries, observer) => {
   if (!entries[0].isIntersecting) return;

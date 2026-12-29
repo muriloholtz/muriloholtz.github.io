@@ -12,11 +12,13 @@ Plain HTML, CSS and JavaScript modules, with no framework, dependencies or build
 | `about.html` | About me |
 | `p1dsml.html`, `p2dsml.html` | Case studies: brain tumors and breast cancer |
 | `404.html` | Page shown for unknown addresses |
-| `styles.css` | All styles. Colors are variables at the top |
+| `styles.css` | All styles. Colors for both themes are variables at the top |
 | `js/network.js` | Neural network with backpropagation and Adam, written from scratch |
 | `js/hero.js` | Draws and trains that network at the top of the home page |
 | `js/clustering.js` | K-means and single linkage, written from scratch |
 | `js/brain-tumor.js`, `js/breast-cancer.js` | Interactive results, with numbers taken from the project notebooks |
+| `js/theme.js` | Light/dark switch and the dance of neurons between themes |
+| `js/draw.js`, `js/data.js` | Helpers shared by the other scripts |
 | `js/site.js` | Project filter |
 | `design/` | Design portfolio (separate styles) |
 

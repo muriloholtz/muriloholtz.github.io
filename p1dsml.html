@@ -13,7 +13,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script>
+    // Apply the saved theme before anything is painted
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <script type="module" src="js/theme.js?v=8"></script>
 </head>
 <body>
   <a class="skip" href="p1dsml.html#main">Skip to content</a>
@@ -23,6 +28,12 @@
       <a href="index.html#projects">Projects</a>
       <a href="about.html">About me</a>
     </nav>
+    <button id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <g class="sun" fill="currentColor"><circle cx="10" cy="10" r="3.4"/><path d="M10 3v2.4M10 14.6V17M3 10h2.4M14.6 10H17M5 5l1.7 1.7M13.3 13.3L15 15M15 5l-1.7 1.7M6.7 13.3L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g>
+        <path class="moon" fill="currentColor" d="M15.5 12.2A6.2 6.2 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7z"/>
+      </svg>
+    </button>
   </header>
 
   <main id="main">
