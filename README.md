@@ -18,6 +18,7 @@ Plain HTML, CSS and JavaScript modules, with no framework, dependencies or build
 | `js/clustering.js` | K-means and single linkage, written from scratch |
 | `js/brain-tumor.js`, `js/breast-cancer.js` | Interactive results, with numbers taken from the project notebooks |
 | `js/theme.js` | Light/dark switch |
+| `js/glass.js` | Liquid glass: refraction, highlights and the sliding selection. Idea from [liquid-glass-react](https://github.com/rdev/liquid-glass-react) |
 | `js/data.js` | Helpers shared by the other scripts |
 | `js/site.js` | Project filter |
 | `design/` | Design portfolio (separate styles) |

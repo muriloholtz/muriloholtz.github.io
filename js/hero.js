@@ -18,6 +18,7 @@ const VIOLET = [150, 70, 255];
 const $ = (selector) => document.querySelector(selector);
 const netCanvas = $('#network');
 const mapCanvas = $('#field');
+const lens = $('#lens');
 const lossCanvas = $('#loss');
 const spaceCanvas = $('#space');
 const form = $('#field-controls');
@@ -305,12 +306,21 @@ function drawMap(time) {
   }
 
   const [x, y] = toScreen(probe);
-  map.beginPath();
-  map.arc(x, y, 12 + (reducedMotion.matches ? 0 : 2 * Math.sin(time / 180)), 0, 7);
-  map.strokeStyle = '#c9a2ff';
-  map.lineWidth = 2.5;
-  map.stroke();
   glow(map, x, y, 34, VIOLET, 0.6);
+  circle(map, x, y, 2.4, '#e9dcff');
+  moveLens(x, y);
+}
+
+/** The glass lens is pulled to the current position, stretching a little as it goes. */
+let drop;
+function moveLens(x, y) {
+  if (!drop || reducedMotion.matches) drop = { x, y, vx: 0, vy: 0 };
+  drop.vx = (drop.vx + (x - drop.x) * 0.045) * 0.72;
+  drop.vy = (drop.vy + (y - drop.y) * 0.045) * 0.72;
+  drop.x += drop.vx;
+  drop.y += drop.vy;
+  const stretch = Math.max(-0.16, Math.min(0.16, (Math.abs(drop.vx) - Math.abs(drop.vy)) * 0.016));
+  lens.style.transform = `translate(${drop.x.toFixed(1)}px, ${drop.y.toFixed(1)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch).toFixed(3)})`;
 }
 
 // ---------- Figures ----------

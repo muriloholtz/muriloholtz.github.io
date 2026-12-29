@@ -13,12 +13,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script>
     // Apply the saved theme before anything is painted
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
-  <script type="module" src="js/theme.js?v=9"></script>
+  <script type="module" src="js/theme.js?v=10"></script>
+  <script type="module" src="js/glass.js?v=10"></script>
   <script type="module" src="js/site.js?v=4"></script>
   <script type="application/ld+json">
     {
@@ -35,13 +36,14 @@
 </head>
 <body>
   <a class="skip" href="index.html#main">Skip to content</a>
-  <header class="top">
+  <header class="top night">
     <a class="brand" href="index.html">Murilo Holtz<span class="rest"> Foltran</span></a>
     <nav aria-label="Main">
       <a href="index.html#projects">Projects</a>
       <a href="about.html">About me</a>
     </nav>
     <button id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
+      <i></i>
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <g class="sun" fill="currentColor"><circle cx="10" cy="10" r="3.4"/><path d="M10 3v2.4M10 14.6V17M3 10h2.4M14.6 10H17M5 5l1.7 1.7M13.3 13.3L15 15M15 5l-1.7 1.7M6.7 13.3L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g>
         <path class="moon" fill="currentColor" d="M15.5 12.2A6.2 6.2 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7z"/>
@@ -63,7 +65,10 @@
       </div>
       <div class="hero-tool">
         <canvas id="network" role="img" aria-label="Diagram of the neural network: two inputs, two hidden layers of eight neurons and one answer. Thicker lines are stronger connections."></canvas>
-        <canvas id="field" role="img" aria-label="Map of the network’s answers: red areas for group A, blue areas for group B, with a bright line where it is undecided."></canvas>
+        <div class="map">
+          <canvas id="field" role="img" aria-label="Map of the network’s answers: red areas for group A, blue areas for group B, with a bright line where it is undecided."></canvas>
+          <div id="lens" aria-hidden="true"></div>
+        </div>
         <form id="field-controls">
           <div class="figures">
             <dl class="stats">
@@ -249,7 +254,7 @@
       </ul>
     </div>
   </footer>
-  <script type="module" src="js/hero.js?v=9"></script>
+  <script type="module" src="js/hero.js?v=10"></script>
   <script type="module" src="js/clustering.js?v=8"></script>
 </body>
 </html>
