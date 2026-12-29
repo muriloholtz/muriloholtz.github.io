@@ -17,8 +17,8 @@ Plain HTML, CSS and JavaScript modules, with no framework, dependencies or build
 | `js/hero.js` | Draws and trains that network at the top of the home page |
 | `js/clustering.js` | K-means and single linkage, written from scratch |
 | `js/brain-tumor.js`, `js/breast-cancer.js` | Interactive results, with numbers taken from the project notebooks |
-| `js/theme.js` | Light/dark switch and the dance of neurons between themes |
-| `js/draw.js`, `js/data.js` | Helpers shared by the other scripts |
+| `js/theme.js` | Light/dark switch |
+| `js/data.js` | Helpers shared by the other scripts |
 | `js/site.js` | Project filter |
 | `design/` | Design portfolio (separate styles) |
 

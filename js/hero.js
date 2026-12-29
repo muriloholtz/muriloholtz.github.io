@@ -2,13 +2,18 @@
 // Top: its neurons and connections. Bottom: the map of answers it has learned so far.
 import { Network } from './network.js';
 import { datasets, random, reducedMotion, fitCanvas } from './data.js';
-import { BLUE, CYAN, NAVY, RED, VIOLET, circle, glow, mix, rgba } from './draw.js';
 
 const SIZES = [2, 8, 8, 1]; // inputs, two hidden layers, one answer
 const MAX_STEPS = 1600;
 const REACH = 1.12; // how far the map's colour extends, in data units
 const CELL = 8; // the map is evaluated every CELL pixels, then smoothed
 const PROBE_TIME = 2400; // how long each example is shown, in milliseconds
+
+const RED = [255, 45, 72];
+const BLUE = [38, 150, 255];
+const NAVY = [5, 14, 38];
+const CYAN = [56, 196, 255];
+const VIOLET = [150, 70, 255];
 
 const $ = (selector) => document.querySelector(selector);
 const netCanvas = $('#network');
@@ -20,13 +25,45 @@ const pauseButton = $('#pause');
 const net = netCanvas.getContext('2d');
 const map = mapCanvas.getContext('2d');
 
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const rgba = ([r, g, b], alpha = 1) => `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alpha})`;
+
 let points, network, sizes, nodes, history, result, probe, probeSince, frame;
 let hovering = false;
 let paused = false;
-let lent = false; // true while the neurons are away, dancing the page into another theme
 let frames = 0;
 let visible = true;
 let seed = 51; // a first example with a tidy boundary
+
+// ---------- Drawing helpers ----------
+
+/** Soft light, drawn once per colour and reused: far cheaper than canvas shadows. */
+const glows = new Map();
+function glow(context, x, y, radius, colour, alpha) {
+  const key = colour.join();
+  if (!glows.has(key)) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 128;
+    const c = sprite.getContext('2d');
+    const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, rgba(colour, 0.9));
+    gradient.addColorStop(0.35, rgba(colour, 0.35));
+    gradient.addColorStop(1, rgba(colour, 0));
+    c.fillStyle = gradient;
+    c.fillRect(0, 0, 128, 128);
+    glows.set(key, sprite);
+  }
+  context.globalAlpha = alpha;
+  context.drawImage(glows.get(key), x - radius, y - radius, radius * 2, radius * 2);
+  context.globalAlpha = 1;
+}
+
+function circle(context, x, y, radius, fill) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, 7);
+  context.fillStyle = fill;
+  context.fill();
+}
 
 // ---------- The sky behind the whole section ----------
 
@@ -74,10 +111,9 @@ function placeNodes() {
 }
 
 /** Control points of the curve between two neurons; the bend varies per connection. */
-const bendOf = (i, j) => (((i * 5 + j * 3) % 7) - 3) * sizes.net.height * 0.018;
 function curve(a, b, i, j) {
   const reach = (b.x - a.x) * 0.45;
-  const bend = bendOf(i, j);
+  const bend = (((i * 5 + j * 3) % 7) - 3) * sizes.net.height * 0.018;
   return [a.x + reach, a.y + bend, b.x - reach, b.y - bend];
 }
 
@@ -101,8 +137,6 @@ function strongestPath(values) {
   }
   return path;
 }
-
-const neuronSize = () => Math.max(8, Math.min(13, sizes.net.height / 28));
 
 function drawNetwork(time) {
   const { width, height } = sizes.net;
@@ -163,7 +197,7 @@ function drawNetwork(time) {
   }
 
   // Neurons: the glow is how strongly each one reacts to the current point.
-  const base = neuronSize();
+  const base = Math.max(8, Math.min(13, height / 28));
   nodes.forEach((layer, l) =>
     layer.forEach(({ x, y }, i) => {
       const last = l === nodes.length - 1;
@@ -262,7 +296,6 @@ function drawMap(time) {
     }
   }
 
-  if (lent) return;
   for (const p of points) {
     const [x, y] = toScreen(p);
     const colour = p.c ? BLUE : RED;
@@ -279,65 +312,6 @@ function drawMap(time) {
   map.stroke();
   glow(map, x, y, 34, VIOLET, 0.6);
 }
-
-// ---------- Lending the network to the theme switch ----------
-
-/** Everything the dance in theme.js needs: neurons, connections, examples and where they live. */
-function lend() {
-  const answer = network.predict(probe.x, probe.y);
-  const values = [[probe.x, probe.y], ...network.layers.map((layer) => Array.from(layer.a))];
-  const path = strongestPath(values);
-  const base = neuronSize();
-  const first = SIZES.map((_, l) => SIZES.slice(0, l).reduce((a, b) => a + b, 0));
-  const last = SIZES.length - 1;
-
-  const edges = network.layers.flatMap(({ inp, out, w }, l) => {
-    const weight = (i, j) => Math.abs(w[j * (inp + 1) + i]);
-    const all = Array.from({ length: inp * out }, (_, n) => [n % inp, Math.floor(n / inp)]);
-    const largest = Math.max(...all.map(([i, j]) => weight(i, j)));
-    return all.map(([i, j]) => ({
-      a: first[l] + i,
-      b: first[l + 1] + j,
-      strength: weight(i, j) / largest,
-      bend: bendOf(i, j),
-      active: path[l] === i && path[l + 1] === j,
-    }));
-  });
-  const examples = [...points];
-
-  lent = true;
-  netCanvas.classList.add('lent');
-  draw();
-  return {
-    nodes: nodes.flatMap((layer, l) => layer.map((_, i) => ({
-      r: l === last ? base * 1.7 : base,
-      colour: l === last ? (answer > 0.5 ? BLUE : RED) : path[l] === i ? VIOLET : CYAN,
-    }))),
-    edges,
-    dots: examples.map((p) => ({ colour: p.c ? BLUE : RED })),
-    places() {
-      const [a, b] = [netCanvas.getBoundingClientRect(), mapCanvas.getBoundingClientRect()];
-      return {
-        nodes: nodes.flat().map(({ x, y }) => ({ x: a.left + x, y: a.top + y })),
-        dots: examples.map((p) => {
-          const [x, y] = toScreen(p);
-          return { x: b.left + x, y: b.top + y };
-        }),
-      };
-    },
-    land() {
-      lent = false;
-      netCanvas.classList.remove('lent');
-      draw();
-    },
-  };
-}
-
-document.addEventListener('network:borrow', (event) => {
-  const box = netCanvas.getBoundingClientRect();
-  const inView = Math.min(box.bottom, innerHeight) - Math.max(box.top, 64);
-  if (inView > box.height * 0.35) event.detail.network = lend();
-});
 
 // ---------- Figures ----------
 
