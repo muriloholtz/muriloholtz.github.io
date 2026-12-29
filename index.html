@@ -13,13 +13,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script>
     // Apply the saved theme before anything is painted
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
-  <script type="module" src="js/theme.js?v=10"></script>
-  <script type="module" src="js/glass.js?v=10"></script>
+  <script type="module" src="js/theme.js?v=11"></script>
+  <script type="module" src="js/glass.js?v=11"></script>
   <script type="module" src="js/site.js?v=4"></script>
   <script type="application/ld+json">
     {
@@ -54,6 +54,8 @@
   <main id="main">
     <section class="hero">
       <canvas id="space" aria-hidden="true"></canvas>
+      <canvas id="field" role="img" aria-label="Map of the network’s answers: red areas for group A, blue areas for group B, with a bright line where it is undecided."></canvas>
+      <div id="lens" aria-hidden="true"></div>
       <div class="hero-text">
         <h1>I teach models to tell things apart</h1>
         <p>I’m Murilo, and I work with data science and machine learning. I’ve used them to classify brain tumors, detect breast cancer and forecast energy demand.</p>
@@ -65,10 +67,7 @@
       </div>
       <div class="hero-tool">
         <canvas id="network" role="img" aria-label="Diagram of the neural network: two inputs, two hidden layers of eight neurons and one answer. Thicker lines are stronger connections."></canvas>
-        <div class="map">
-          <canvas id="field" role="img" aria-label="Map of the network’s answers: red areas for group A, blue areas for group B, with a bright line where it is undecided."></canvas>
-          <div id="lens" aria-hidden="true"></div>
-        </div>
+        <div id="ground"></div>
         <form id="field-controls">
           <div class="figures">
             <dl class="stats">
@@ -78,7 +77,7 @@
             </dl>
             <canvas id="loss" aria-hidden="true"></canvas>
           </div>
-          <p>A real neural network, training in your browser. Point at the map to send a position through it, or click to add a new example.</p>
+          <p>A real neural network, training in your browser. Point anywhere to send that position through it, or click to add a new example, even behind the text.</p>
           <fieldset class="choices" aria-label="Shape of the data">
             <label><input type="radio" name="shape" value="rings" checked><span>Rings</span></label>
             <label><input type="radio" name="shape" value="moons"><span>Moons</span></label>
@@ -254,7 +253,7 @@
       </ul>
     </div>
   </footer>
-  <script type="module" src="js/hero.js?v=10"></script>
+  <script type="module" src="js/hero.js?v=11"></script>
   <script type="module" src="js/clustering.js?v=8"></script>
 </body>
 </html>

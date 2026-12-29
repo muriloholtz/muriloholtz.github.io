@@ -6,6 +6,7 @@ import { datasets, random, reducedMotion, fitCanvas } from './data.js';
 const SIZES = [2, 8, 8, 1]; // inputs, two hidden layers, one answer
 const MAX_STEPS = 1600;
 const REACH = 1.12; // how far the map's colour extends, in data units
+const HALO = 0.6; // the same, around each point added by the visitor
 const CELL = 8; // the map is evaluated every CELL pixels, then smoothed
 const PROBE_TIME = 2400; // how long each example is shown, in milliseconds
 
@@ -17,7 +18,9 @@ const VIOLET = [150, 70, 255];
 
 const $ = (selector) => document.querySelector(selector);
 const netCanvas = $('#network');
-const mapCanvas = $('#field');
+const hero = $('.hero');
+const mapCanvas = $('#field'); // covers the whole section, behind the text
+const ground = $('#ground'); // where the examples start out
 const lens = $('#lens');
 const lossCanvas = $('#loss');
 const spaceCanvas = $('#space');
@@ -29,7 +32,7 @@ const map = mapCanvas.getContext('2d');
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const rgba = ([r, g, b], alpha = 1) => `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alpha})`;
 
-let points, network, sizes, nodes, history, result, probe, probeSince, frame;
+let points, added, network, sizes, nodes, history, result, probe, probeSince, frame;
 let hovering = false;
 let paused = false;
 let frames = 0;
@@ -227,15 +230,20 @@ function drawNetwork(time) {
 
 const small = document.createElement('canvas');
 let boundary = [];
+let stale = true;
 
-const scale = () => Math.min(sizes.map.width, sizes.map.height) * 0.445;
-const toScreen = (p) => [sizes.map.width / 2 + p.x * scale(), sizes.map.height / 2 - p.y * scale()];
-const toData = (x, y) => [(x - sizes.map.width / 2) / scale(), (sizes.map.height / 2 - y) / scale()];
+const toScreen = (p) => [sizes.centre.x + p.x * sizes.scale, sizes.centre.y - p.y * sizes.scale];
+const toData = (x, y) => [(x - sizes.centre.x) / sizes.scale, (sizes.centre.y - y) / sizes.scale];
 
-/** 1 around the examples, easing to 0 so the map dissolves into the sky before its edges. */
+/**
+ * 1 around the examples, easing to 0 so the map dissolves into the sky.
+ * Points added far away light up their own surroundings.
+ */
 function fade(px, py) {
   const [x, y] = toData(px, py);
-  const t = Math.min(1, Math.max(0, (REACH - Math.hypot(x, y)) / 0.42));
+  let t = (REACH - Math.hypot(x, y)) / 0.42;
+  for (const p of added) t = Math.max(t, (HALO - Math.hypot(x - p.x, y - p.y)) / 0.42);
+  t = Math.min(1, Math.max(0, t));
   return t * t * (3 - 2 * t);
 }
 
@@ -250,18 +258,25 @@ function evaluateMap() {
   const grid = new Float32Array(cols * rows);
   for (let r = 0, n = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++, n++) {
+      const near = fade(c * CELL, r * CELL);
+      if (!near) {
+        grid[n] = NaN; // dark sky: no need to ask
+        continue;
+      }
       grid[n] = network.predict(...toData(c * CELL, r * CELL));
       const lean = grid[n] * 2 - 1;
-      const alpha = 0.5 * Math.abs(lean) ** 1.4 * fade(c * CELL, r * CELL);
+      const alpha = 0.5 * Math.abs(lean) ** 1.4 * near;
       image.data.set([...(lean > 0 ? BLUE : RED), 255 * alpha], n * 4);
     }
   }
   context.putImageData(image, 0, 0);
 
+  stale = true;
   boundary = [];
   for (let r = 0; r < rows - 1; r++) {
     for (let c = 0; c < cols - 1; c++) {
       const n = r * cols + c;
+      if (Number.isNaN(grid[n] + grid[n + 1] + grid[n + cols] + grid[n + cols + 1])) continue;
       const corners = [[c, r, grid[n]], [c + 1, r, grid[n + 1]], [c + 1, r + 1, grid[n + cols + 1]], [c, r + 1, grid[n + cols]]];
       const crossings = [];
       corners.forEach(([x, y, v], k) => {
@@ -275,7 +290,10 @@ function evaluateMap() {
   }
 }
 
-function drawMap(time) {
+/** The map only changes while the network learns, so a trained one costs nothing to keep on screen. */
+function drawMap() {
+  if (!stale) return;
+  stale = false;
   const { width, height } = sizes.map;
   map.clearRect(0, 0, width, height);
   // Grid values sit on cell corners, so sample from the centre of each small pixel.
@@ -305,15 +323,12 @@ function drawMap(time) {
     circle(map, x, y, 1.8, '#f4f8ff');
   }
 
-  const [x, y] = toScreen(probe);
-  glow(map, x, y, 34, VIOLET, 0.6);
-  circle(map, x, y, 2.4, '#e9dcff');
-  moveLens(x, y);
 }
 
 /** The glass lens is pulled to the current position, stretching a little as it goes. */
 let drop;
-function moveLens(x, y) {
+function moveLens() {
+  const [x, y] = toScreen(probe);
   if (!drop || reducedMotion.matches) drop = { x, y, vx: 0, vy: 0 };
   drop.vx = (drop.vx + (x - drop.x) * 0.045) * 0.72;
   drop.vy = (drop.vy + (y - drop.y) * 0.045) * 0.72;
@@ -369,7 +384,8 @@ function nextExample(time) {
 function draw(time = performance.now()) {
   if (frames++ % 5 === 0) drawSky(time); // slow twinkling needs few redraws
   drawNetwork(time);
-  drawMap(time);
+  drawMap();
+  moveLens();
 }
 
 function tick(time) {
@@ -403,6 +419,7 @@ function setPaused(value) {
 function restart() {
   const rand = random(seed);
   points = datasets[form.elements.shape.value](rand, 120);
+  added = [];
   network = new Network(SIZES, rand, 0.03);
   history = [];
   result = { loss: 1, accuracy: 0.5 };
@@ -414,11 +431,14 @@ function restart() {
 }
 
 function measure() {
+  const [area, box] = [hero.getBoundingClientRect(), ground.getBoundingClientRect()];
   sizes = {
     space: fitCanvas(spaceCanvas),
     net: fitCanvas(netCanvas),
     map: fitCanvas(mapCanvas),
     loss: fitCanvas(lossCanvas),
+    centre: { x: box.left - area.left + box.width / 2, y: box.top - area.top + box.height / 2 },
+    scale: Math.min(box.width, box.height) * 0.445,
   };
   frames = 0;
   placeStars();
@@ -438,26 +458,36 @@ pauseButton.addEventListener('click', () => {
   run();
 });
 
+// The whole section is the map: links and controls keep working, everything else is sky.
+const busy = (event) => event.target.closest('a, button, .choices');
 const position = (event) => {
   const box = mapCanvas.getBoundingClientRect();
   const [x, y] = toData(event.clientX - box.left, event.clientY - box.top);
   return { x, y };
 };
-mapCanvas.addEventListener('pointermove', (event) => {
+hero.addEventListener('pointermove', (event) => {
   if (event.pointerType !== 'mouse') return;
-  hovering = true;
+  hovering = !busy(event);
+  if (!hovering) return;
   probe = position(event);
   if (reducedMotion.matches) draw();
 });
-mapCanvas.addEventListener('pointerleave', () => (hovering = false));
-mapCanvas.addEventListener('click', (event) => {
+hero.addEventListener('pointerleave', () => (hovering = false));
+// Quick clicks behind the text should not select words. Dragging still does.
+hero.addEventListener('mousedown', (event) => {
+  if (event.detail > 1 && !busy(event)) event.preventDefault();
+});
+hero.addEventListener('click', (event) => {
+  if (busy(event) || !getSelection().isCollapsed) return;
   const point = { ...position(event), c: Number(form.elements.group.value) };
   points.push(point);
+  added.push(point);
   probe = point;
   probeSince = performance.now();
   // Give a trained network room to adapt to the new point.
   network.steps = Math.min(network.steps, MAX_STEPS - 500);
   result.loss = 1;
+  evaluateMap(); // show the point at once, even while paused
   run();
 });
 
@@ -468,7 +498,7 @@ new ResizeObserver(() => {
   evaluateMap();
   drawFigures();
   draw();
-}).observe($('.hero'));
+}).observe(hero);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   if (visible) run();
@@ -476,4 +506,4 @@ new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     frame = 0;
   }
-}).observe($('.hero'));
+}).observe(hero);
